@@ -1,0 +1,3239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Night Challenge — Toastmasters Christmas Special</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #09090D;
+      --bg-velvet: #180D12;
+      --bg-slate: #13131A;
+      --surface-glass: rgba(20, 19, 27, 0.78);
+      --surface-card: rgba(25, 22, 32, 0.88);
+      --gold: #E5C17B;
+      --gold-bright: #F7DFA8;
+      --gold-dim: rgba(229, 193, 123, 0.55);
+      --gold-border: rgba(229, 193, 123, 0.28);
+      --crimson: #B22234;
+      --crimson-bright: #D9384D;
+      --crimson-glow: rgba(178, 34, 52, 0.35);
+      --ivory: #F7F3EA;
+      --ivory-muted: #BEB4A3;
+      --tm-green: #22C55E;
+      --tm-yellow: #EAB308;
+      --tm-red: #EF4444;
+      --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-cinema: 0 28px 80px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(229, 193, 123, 0.16);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-obsidian);
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Ambient Cinema Backdrop */
+    .cinema-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(229, 193, 123, 0.10) 0%, transparent 48%),
+        radial-gradient(circle at 18% 85%, rgba(178, 34, 52, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 82% 85%, rgba(178, 34, 52, 0.14) 0%, transparent 45%),
+        linear-gradient(180deg, #07070B 0%, #0D0A10 55%, #120B0F 100%);
+    }
+
+    .cinema-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      box-shadow: inset 0 0 140px rgba(0, 0, 0, 0.85);
+    }
+
+    #snowCanvas, #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #snowCanvas { z-index: 1; }
+    #confettiCanvas { z-index: 90; }
+
+    /* Marquee Frame Corners */
+    .marquee-frame {
+      position: fixed;
+      inset: 14px;
+      z-index: 3;
+      pointer-events: none;
+      border: 1px solid rgba(229, 193, 123, 0.12);
+      border-radius: 18px;
+    }
+    .marquee-corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: rgba(229, 193, 123, 0.55);
+      border-style: solid;
+    }
+    .marquee-corner.tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; border-top-left-radius: 18px; }
+    .marquee-corner.tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; border-top-right-radius: 18px; }
+    .marquee-corner.bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; border-bottom-left-radius: 18px; }
+    .marquee-corner.br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; border-bottom-right-radius: 18px; }
+
+    /* Protocol Warning Banner (shown only under file://) */
+    .protocol-banner {
+      position: fixed;
+      top: 22px;
+      left: 24px;
+      z-index: 80;
+      max-width: 480px;
+      background: rgba(34, 15, 20, 0.94);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #FCE7E7;
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+      backdrop-filter: blur(12px);
+    }
+    .protocol-banner.visible { display: flex; }
+    .protocol-banner code {
+      background: rgba(255,255,255,0.12);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--gold-bright);
+    }
+    .protocol-close {
+      background: none;
+      border: none;
+      color: var(--ivory-muted);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 0 4px;
+      line-height: 1;
+    }
+
+    /* Main Stage Container */
+    .stage-shell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      padding: 24px 36px 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1180px;
+      height: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: slideFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Typography & Badges */
+    .cinema-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-border);
+      background: rgba(229, 193, 123, 0.08);
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .cinema-pill.crimson {
+      border-color: rgba(217, 56, 77, 0.45);
+      background: rgba(178, 34, 52, 0.22);
+      color: #FFD6DC;
+    }
+
+    .display-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.08;
+      margin: 0;
+      background: linear-gradient(135deg, #FFF5DC 0%, #E5C17B 52%, #C99A49 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 12px 40px rgba(229, 193, 123, 0.12);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 12px;
+      padding: 11px 20px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      border: 1px solid transparent;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:active { transform: translateY(1px) scale(0.99); }
+    .btn-gold {
+      background: linear-gradient(135deg, #F4DA9C 0%, #D9AE5B 100%);
+      color: #161108;
+      box-shadow: 0 8px 26px rgba(229, 193, 123, 0.28);
+    }
+    .btn-gold:hover {
+      filter: brightness(1.07);
+      box-shadow: 0 10px 32px rgba(229, 193, 123, 0.42);
+    }
+    .btn-crimson {
+      background: linear-gradient(135deg, #CE2A3F 0%, #991B2B 100%);
+      color: #FFF5F6;
+      border-color: rgba(255, 190, 198, 0.25);
+      box-shadow: 0 8px 26px rgba(178, 34, 52, 0.35);
+    }
+    .btn-crimson:hover {
+      filter: brightness(1.1);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(229, 193, 123, 0.24);
+      color: var(--ivory);
+    }
+    .btn-ghost:hover {
+      background: rgba(229, 193, 123, 0.14);
+      border-color: rgba(229, 193, 123, 0.55);
+      color: var(--gold-bright);
+    }
+    .btn-subtle {
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.14);
+      color: var(--ivory-muted);
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+    .btn-subtle:hover {
+      border-color: var(--gold-border);
+      color: var(--ivory);
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .btn-sm {
+      padding: 7px 13px;
+      font-size: 13px;
+      border-radius: 9px;
+    }
+    .btn-lg {
+      padding: 15px 30px;
+      font-size: 17px;
+      border-radius: 14px;
+    }
+    .btn.is-active {
+      background: rgba(229, 193, 123, 0.22);
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+
+    /* SLIDE 0: COVER */
+    .cover-wrap {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(14px, 2.2vh, 24px);
+      max-width: 880px;
+    }
+    .cover-title {
+      font-size: clamp(44px, 6.8vw, 84px);
+      letter-spacing: 0.04em;
+    }
+    .cover-subtitle {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: clamp(24px, 3vw, 38px);
+      color: var(--ivory);
+      margin: -6px 0 0;
+    }
+    .cover-tagline {
+      font-size: clamp(16px, 1.8vw, 21px);
+      color: var(--ivory-muted);
+      max-width: 650px;
+      line-height: 1.5;
+      margin: 0;
+    }
+    .cover-divider {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 240px;
+      color: var(--gold-dim);
+      font-size: 14px;
+    }
+    .cover-divider::before, .cover-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-border), transparent);
+    }
+    .cover-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 6px;
+    }
+    .cover-prep-links {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    /* SLIDE 1: HOW TO PLAY */
+    .section-header {
+      text-align: center;
+      margin-bottom: clamp(18px, 3vh, 32px);
+    }
+    .section-title {
+      font-size: clamp(32px, 4.4vw, 54px);
+      margin-top: 10px;
+    }
+    .section-sub {
+      color: var(--ivory-muted);
+      font-size: clamp(14px, 1.5vw, 18px);
+      margin: 8px 0 0;
+    }
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(14px, 2vw, 24px);
+      width: 100%;
+      max-width: 1100px;
+    }
+    .rule-card {
+      background: var(--surface-card);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-lg);
+      padding: clamp(18px, 2.5vh, 28px);
+      box-shadow: var(--shadow-cinema);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: flex-start;
+      backdrop-filter: blur(12px);
+    }
+    .rule-icon {
+      width: 54px;
+      height: 54px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(229, 193, 123, 0.2), rgba(178, 34, 52, 0.2));
+      border: 1px solid var(--gold-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+    .rule-card h3 {
+      margin: 0 0 6px;
+      font-size: clamp(17px, 1.8vw, 22px);
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+    .rule-card p {
+      margin: 0;
+      font-size: clamp(14px, 1.35vw, 16px);
+      line-height: 1.55;
+      color: var(--ivory-muted);
+    }
+    .rule-card strong { color: var(--ivory); }
+
+    /* SLIDE 2: MEET THE AWARD */
+    .awards-preview-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 560px);
+      width: 100%;
+      max-width: 560px;
+      justify-content: center;
+    }
+    .trophy-card {
+      background: linear-gradient(160deg, rgba(30, 24, 34, 0.94), rgba(14, 12, 18, 0.96));
+      border: 1px solid var(--gold-border);
+      border-radius: 22px;
+      padding: clamp(24px, 3.4vh, 38px);
+      text-align: center;
+      box-shadow: var(--shadow-cinema);
+      position: relative;
+      overflow: hidden;
+    }
+    .trophy-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(229, 193, 123, 0.14), transparent 65%);
+      pointer-events: none;
+    }
+    .trophy-emoji {
+      font-size: clamp(46px, 5.4vw, 64px);
+      margin-bottom: 10px;
+      display: block;
+    }
+    .trophy-card h3 {
+      font-family: var(--font-display);
+      font-size: clamp(26px, 2.8vw, 34px);
+      margin: 0 0 10px;
+      color: var(--gold-bright);
+    }
+    .trophy-card p {
+      margin: 0;
+      color: var(--ivory-muted);
+      font-size: clamp(15px, 1.5vw, 18px);
+      line-height: 1.6;
+    }
+
+    /* SLIDE: MOVIE STAGE */
+    .movie-stage {
+      width: 100%;
+      max-width: 1080px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(10px, 1.6vh, 16px);
+    }
+    .round-topbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .round-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .round-badge {
+      background: linear-gradient(135deg, rgba(229, 193, 123, 0.22), rgba(229, 193, 123, 0.08));
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.08em;
+    }
+    .difficulty-badge {
+      font-size: 13px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--gold-bright);
+    }
+
+    /* Mystery View */
+    .subview { width: 100%; display: none; flex-direction: column; align-items: center; gap: clamp(10px, 1.5vh, 16px); }
+    .subview.active { display: flex; }
+
+    .cinema-viewport {
+      position: relative;
+      width: min(100%, calc((100vh - 305px) * 16 / 9), 860px);
+      min-width: 320px;
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #040407;
+      border: 1px solid rgba(229, 193, 123, 0.42);
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.85), 0 0 40px rgba(229, 193, 123, 0.08);
+    }
+
+    /* Crops YouTube top title bar and bottom chrome */
+    .spoiler-crop-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+    #ytMysteryHost, #ytMysteryHost iframe {
+      position: absolute;
+      left: 0;
+      top: -66px;
+      width: 100%;
+      height: calc(100% + 132px);
+      border: 0;
+    }
+    #localMysteryVideo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+      display: none;
+    }
+    #localMysteryVideo.active { display: block; }
+
+    .matte-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 36px;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .matte-bar.top {
+      top: 0;
+      background: linear-gradient(180deg, #060609 55%, rgba(6,6,9,0) 100%);
+    }
+    .matte-bar.bottom {
+      bottom: 0;
+      background: linear-gradient(0deg, #060609 55%, rgba(6,6,9,0) 100%);
+    }
+
+    /* Blocks hover over YouTube iframe so title tooltip never appears */
+    .pointer-shield {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: auto;
+      background: transparent;
+      cursor: default;
+    }
+
+    /* Velvet Audio Curtain */
+    .velvet-curtain {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(229, 193, 123, 0.14) 0%, transparent 55%),
+        repeating-linear-gradient(90deg, rgba(178, 34, 52, 0.20) 0px, rgba(60, 8, 16, 0.45) 28px, rgba(145, 22, 40, 0.25) 56px),
+        linear-gradient(180deg, #1E080E 0%, #100509 100%);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .velvet-curtain.lifted {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+    .curtain-reel {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      background: rgba(12, 8, 12, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      margin-bottom: 12px;
+      box-shadow: 0 0 32px rgba(229, 193, 123, 0.22);
+    }
+    .velvet-curtain.is-playing .curtain-reel {
+      animation: slowSpin 6s linear infinite;
+    }
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .curtain-title {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 3vw, 34px);
+      color: var(--gold-bright);
+      margin: 0 0 6px;
+    }
+    .curtain-status {
+      font-size: clamp(14px, 1.5vw, 17px);
+      color: var(--ivory);
+      margin: 0 0 18px;
+      min-height: 24px;
+    }
+    .soundwave {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      margin-bottom: 16px;
+    }
+    .soundwave span {
+      width: 5px;
+      height: 8px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+      opacity: 0.45;
+      transition: height 0.2s;
+    }
+    .velvet-curtain.is-playing .soundwave span {
+      opacity: 0.95;
+      animation: wavePulse 0.9s ease-in-out infinite alternate;
+    }
+    .velvet-curtain.is-playing .soundwave span:nth-child(2) { animation-delay: 0.15s; }
+    .velvet-curtain.is-playing .soundwave span:nth-child(3) { animation-delay: 0.3s; }
+    .velvet-curtain.is-playing .soundwave span:nth-child(4) { animation-delay: 0.45s; }
+    .velvet-curtain.is-playing .soundwave span:nth-child(5) { animation-delay: 0.2s; }
+    .velvet-curtain.is-playing .soundwave span:nth-child(6) { animation-delay: 0.35s; }
+    .velvet-curtain.is-playing .soundwave span:nth-child(7) { animation-delay: 0.1s; }
+    @keyframes wavePulse {
+      0% { height: 8px; }
+      100% { height: 34px; }
+    }
+
+    .clip-progress-wrap {
+      width: min(360px, 82%);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .clip-progress-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .clip-progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+      transition: width 0.15s linear;
+    }
+    .clip-time-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ivory-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Small HUD when curtain is lifted */
+    .lifted-hud {
+      position: absolute;
+      bottom: 14px;
+      right: 16px;
+      z-index: 7;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: rgba(10, 10, 15, 0.84);
+      border: 1px solid var(--gold-border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--gold-bright);
+    }
+    .lifted-hud.visible { display: flex; }
+
+    /* Error / Offline Fallback Overlay */
+    .player-fallback-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 9;
+      background: rgba(12, 10, 16, 0.96);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      gap: 12px;
+    }
+    .player-fallback-overlay.visible { display: flex; }
+    .player-fallback-overlay h4 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--gold-bright);
+      font-family: var(--font-display);
+    }
+    .player-fallback-overlay p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ivory-muted);
+      max-width: 520px;
+      line-height: 1.5;
+    }
+    .fallback-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    /* Playback Controls */
+    .playback-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+    .text-hint-card {
+      display: none;
+      background: rgba(229, 193, 123, 0.10);
+      border: 1px solid var(--gold-border);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 14px;
+      color: var(--gold-bright);
+      text-align: center;
+      max-width: 760px;
+      animation: slideFadeIn 0.25s ease;
+    }
+    .text-hint-card.visible { display: block; }
+
+    /* Reveal View */
+    .reveal-card {
+      width: 100%;
+      max-width: 980px;
+      background: linear-gradient(155deg, rgba(25, 22, 33, 0.94), rgba(11, 10, 16, 0.97));
+      border: 1px solid rgba(229, 193, 123, 0.42);
+      border-radius: 22px;
+      padding: clamp(18px, 2.8vh, 30px);
+      box-shadow: var(--shadow-cinema);
+      display: grid;
+      grid-template-columns: minmax(240px, 38%) 1fr;
+      gap: clamp(18px, 3vw, 32px);
+      align-items: center;
+    }
+    .poster-frame {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid rgba(229, 193, 123, 0.45);
+      background: radial-gradient(circle at 50% 30%, #2B1219, #0B0A10);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+    }
+    .poster-frame img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 2;
+    }
+    .poster-frame .poster-fallback-art {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .poster-year-stamp {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      z-index: 3;
+      background: rgba(9, 9, 13, 0.86);
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .reveal-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .reveal-movie-title {
+      font-size: clamp(26px, 3.6vw, 44px);
+      line-height: 1.12;
+    }
+    .reveal-quote {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: clamp(16px, 1.7vw, 22px);
+      color: var(--ivory);
+      border-left: 3px solid var(--gold);
+      padding-left: 14px;
+      margin: 2px 0;
+      line-height: 1.45;
+    }
+    .reveal-host-note {
+      font-size: 14px;
+      color: var(--ivory-muted);
+      line-height: 1.5;
+      margin: 0;
+    }
+    .reveal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    /* SLIDE 13: WINNER (THE MOVIE MASTER) */
+    .winners-grid {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      max-width: 660px;
+    }
+    .winner-stage-card {
+      width: 100%;
+      background: linear-gradient(160deg, rgba(27, 22, 33, 0.94), rgba(11, 10, 15, 0.97));
+      border: 1px solid var(--gold-border);
+      border-radius: 22px;
+      padding: clamp(22px, 3vh, 34px);
+      box-shadow: var(--shadow-cinema);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+    .winner-spotlight-box {
+      width: 100%;
+      min-height: 120px;
+      border-radius: 16px;
+      border: 1px dashed rgba(229, 193, 123, 0.42);
+      background: rgba(229, 193, 123, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      gap: 8px;
+    }
+    .winner-spotlight-box.locked {
+      border-style: solid;
+      border-color: var(--gold);
+      background: radial-gradient(circle at 50% 50%, rgba(229, 193, 123, 0.18), rgba(229, 193, 123, 0.04));
+      box-shadow: 0 0 36px rgba(229, 193, 123, 0.16);
+    }
+    .winner-big-name {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3.4vw, 42px);
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+    .top-leaderboard-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .leader-pill {
+      font-size: 13px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(229, 193, 123, 0.24);
+      color: var(--ivory);
+    }
+    .whiteboard-name-input {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--gold-border);
+      border-radius: 10px;
+      color: var(--gold-bright);
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      text-align: center;
+      padding: 8px 14px;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    /* SLIDE 14: FINALE */
+    .finale-wrap {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      max-width: 820px;
+    }
+    .finale-title {
+      font-size: clamp(46px, 7vw, 88px);
+    }
+
+    /* AUTO-HIDING HOST MICRO-TOOLBAR (reveals on bottom hover or H key) */
+    .host-dock-zone {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      height: 68px;
+      width: max-content;
+      max-width: calc(100vw - 16px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 14px;
+      pointer-events: auto;
+    }
+    .host-dock {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 6px;
+      height: 46px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(14, 13, 20, 0.92);
+      border: 1px solid rgba(229, 193, 123, 0.28);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      width: max-content;
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .host-dock-zone:hover .host-dock,
+    .host-dock-zone:focus-within .host-dock,
+    body.dock-pinned .host-dock {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .dock-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ivory-muted);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.16s;
+    }
+    .dock-btn:hover {
+      background: rgba(229, 193, 123, 0.14);
+      color: var(--gold-bright);
+    }
+    .dock-btn.active {
+      background: rgba(229, 193, 123, 0.22);
+      border-color: var(--gold-border);
+      color: var(--gold-bright);
+    }
+    .dock-sep {
+      width: 1px;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
+    }
+    .dock-select {
+      background-color: rgba(255, 255, 255, 0.06);
+      color: var(--gold-bright);
+      border: 1px solid var(--gold-border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      height: 30px;
+      line-height: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    #slideJumpSelect {
+      width: 156px;
+      max-width: 156px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dock-select option {
+      background: #13131A;
+      color: #F7F3EA;
+    }
+
+    /* DRAWERS & MODALS */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(5, 5, 8, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .overlay-backdrop.open { display: flex; }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 780px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #121118;
+      border: 1px solid var(--gold-border);
+      border-radius: 22px;
+      padding: 24px 28px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      user-select: text;
+    }
+    .modal-panel.wide { max-width: 980px; }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+      padding-bottom: 12px;
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 24px;
+      color: var(--gold-bright);
+    }
+
+    /* Inputs */
+    .text-input, .num-input {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(229, 193, 123, 0.28);
+      border-radius: 10px;
+      color: var(--ivory);
+      padding: 9px 12px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      outline: none;
+    }
+    .text-input:focus, .num-input:focus {
+      border-color: var(--gold);
+      background: rgba(255, 255, 255, 0.09);
+    }
+    .num-input {
+      width: 76px;
+      font-family: var(--font-mono);
+      text-align: center;
+    }
+
+    /* Scoreboard list */
+    .score-add-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .score-add-row .text-input { flex: 1; min-width: 170px; }
+    .guest-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--ivory);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .score-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 44vh;
+      overflow-y: auto;
+    }
+    .score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+    .score-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .score-name {
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--ivory);
+    }
+    .guest-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(229, 193, 123, 0.2);
+      color: var(--gold-bright);
+      border: 1px solid var(--gold-border);
+    }
+    .score-row-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .score-pts {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--gold-bright);
+      min-width: 52px;
+      text-align: center;
+    }
+
+    /* Host Script */
+    .keywords-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(229, 193, 123, 0.10);
+      border: 1px solid var(--gold-border);
+      font-weight: 700;
+      color: var(--gold-bright);
+      font-size: 15px;
+    }
+    .script-body {
+      font-size: 16px;
+      line-height: 1.72;
+      color: var(--ivory);
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 14px;
+      padding: 18px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .script-body p { margin: 0 0 12px; }
+    .script-body p:last-child { margin-bottom: 0; }
+
+    /* Clip Tuner rows */
+    .tuner-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tuner-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr auto;
+      gap: 12px;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .tuner-row.is-skipped { opacity: 0.5; }
+    .tuner-movie-meta { display: flex; flex-direction: column; gap: 4px; }
+    .tuner-movie-title { font-weight: 700; color: var(--gold-bright); font-size: 14px; }
+    .tuner-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .tuner-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+    .tuner-badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.08);
+      color: var(--ivory-muted);
+    }
+    .tuner-badge.verified { background: rgba(34, 197, 94, 0.16); color: #86EFAC; }
+    .tuner-badge.check { background: rgba(234, 179, 8, 0.18); color: #FDE047; }
+
+    /* Unmasked Theatre & Tie-Breaker Modals */
+    .unmasked-player-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--gold-border);
+    }
+    #ytUnmaskedHost, #ytUnmaskedHost iframe, #localUnmaskedVideo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    #localUnmaskedVideo { display: none; object-fit: contain; }
+    #localUnmaskedVideo.active { display: block; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 95;
+      background: rgba(20, 18, 28, 0.95);
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    .toast.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 820px) {
+      .stage-shell { padding: 18px 18px 54px; }
+      .rules-grid, .awards-preview-grid, .reveal-card { grid-template-columns: 1fr; }
+      .tuner-row { grid-template-columns: 1fr; }
+      .cinema-viewport { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cinema-backdrop"></div>
+  <canvas id="snowCanvas"></canvas>
+  <canvas id="confettiCanvas"></canvas>
+  <div class="cinema-vignette"></div>
+  <div class="marquee-frame">
+    <div class="marquee-corner tl"></div>
+    <div class="marquee-corner tr"></div>
+    <div class="marquee-corner bl"></div>
+    <div class="marquee-corner br"></div>
+  </div>
+
+  <!-- Protocol Notice if opened via file:// -->
+  <div id="protocolBanner" class="protocol-banner" role="alert">
+    <div>
+      <strong>⚠️ Opened via <code>file://</code></strong><br />
+      YouTube embeds may trigger Error 153 under <code>file://</code>. Double-click
+      <code>Start_Movie_Night.command</code> to run on <code>localhost</code>, or load local MP4 clips in Clip Tuner (<code>T</code>).
+    </div>
+    <button id="dismissProtocolBtn" class="protocol-close" aria-label="Dismiss">&times;</button>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <main class="stage-shell">
+    <!-- SLIDE 0: COVER -->
+    <section id="slide-cover" class="slide active">
+      <div class="cover-wrap">
+        <span class="cinema-pill crimson">🎄 Toastmasters December Special · Game Master</span>
+        <h1 class="display-title cover-title">GUESS THE MOVIE</h1>
+        <p class="cover-subtitle">Christmas Movie Night Challenge 🎬</p>
+        <div class="cover-divider">★ ★ ★</div>
+        <p class="cover-tagline">
+          No phones. No stress. No Mentimeter.<br />
+          Tonight we turn this room into a mini cinema — <strong>just movies, voices &amp; holiday magic</strong>.
+        </p>
+        <div class="cover-actions">
+          <button id="startShowBtn" class="btn btn-gold btn-lg">Start the Show →</button>
+        </div>
+        <div class="cover-prep-links">
+          <button class="btn btn-subtle" onclick="openModal('scriptModal')">🎤 Opening Script (G)</button>
+          <button class="btn btn-subtle" onclick="openModal('tunerModal')">🎛️ Rehearsal / Clip Tuner (T)</button>
+          <button class="btn btn-subtle" onclick="openModal('scoreModal')">🏆 Scoreboard (P)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 1: HOW TO PLAY -->
+    <section id="slide-rules" class="slide">
+      <div class="section-header">
+        <span class="cinema-pill">📜 Game Rules</span>
+        <h2 class="display-title section-title">How to Play</h2>
+        <p class="section-sub">A relaxed holiday cinema game — no phones, no quiz stress!</p>
+      </div>
+      <div class="rules-grid">
+        <article class="rule-card">
+          <div class="rule-icon">🎬</div>
+          <div>
+            <h3>1. Listen to 5–15s Clips</h3>
+            <p>Each round plays a short movie clip — if needed, we can lift the <strong>Video Curtain</strong> for a visual hint!</p>
+          </div>
+        </article>
+        <article class="rule-card">
+          <div class="rule-icon">🙋</div>
+          <div>
+            <h3>2. Raise Your Hand to Guess</h3>
+            <p>Know the movie? Raise your hand! <strong>Guests &amp; first-time voices</strong> are always encouraged to jump in.</p>
+          </div>
+        </article>
+        <article class="rule-card">
+          <div class="rule-icon">🏆</div>
+          <div>
+            <h3>3. Win The Movie Master</h3>
+            <p>Every correct guess earns <strong>+1 point</strong>. Highest score across 10 rounds takes home the crown!</p>
+          </div>
+        </article>
+      </div>
+      <div style="margin-top: clamp(16px, 2.5vh, 26px);">
+        <button class="btn btn-gold" onclick="nextStep()">Meet the Award →</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: MEET THE AWARD -->
+    <section id="slide-awards-intro" class="slide">
+      <div class="section-header" style="margin-bottom: 18px;">
+        <span class="cinema-pill">✨ Tonight's Grand Prize</span>
+        <h2 class="display-title section-title">Meet the Award</h2>
+        <p class="section-sub">Ten rounds. Ten iconic films. One Movie Master crown.</p>
+      </div>
+      <div id="awardsIntroGrid" class="awards-preview-grid">
+        <div id="introMovieMasterCard" class="trophy-card">
+          <span class="trophy-emoji">🏆</span>
+          <h3>The Movie Master</h3>
+          <p>Awarded to the player with the <strong>most correct guesses</strong> across all 10 rounds. Ties are settled by a sudden-death bonus clip!</p>
+        </div>
+      </div>
+      <div style="margin-top: clamp(18px, 2.8vh, 28px);">
+        <button class="btn btn-gold btn-lg" onclick="nextStep()">Lights, Camera, Action! →</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 3..12: MOVIE STAGE -->
+    <section id="slide-movie" class="slide">
+      <div class="movie-stage">
+        <div class="round-topbar">
+          <div class="round-meta-left">
+            <span id="roundNumberBadge" class="round-badge">ROUND 01 / 10</span>
+            <span id="roundTagPill" class="cinema-pill crimson">🎄 Christmas Warm-Up</span>
+            <span id="roundDifficultyPill" class="difficulty-badge">⭐ Easy</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button id="quickAddParticipantBtn" class="btn btn-ghost btn-sm" onclick="openModal('scoreModal')">👥 Log Answer (P)</button>
+            <button id="skipThisRoundBtn" class="btn btn-subtle btn-sm" onclick="skipCurrentRound()" title="Skip this round">⏭ Skip Round</button>
+          </div>
+        </div>
+
+        <!-- Sub-state A: Mystery Phase -->
+        <div id="subview-mystery" class="subview active">
+          <div class="cinema-viewport" id="cinemaViewport">
+            <div class="spoiler-crop-wrap">
+              <div id="ytMysteryHost"></div>
+              <video id="localMysteryVideo" playsinline></video>
+            </div>
+            <div class="matte-bar top"></div>
+            <div class="matte-bar bottom"></div>
+            <div class="pointer-shield" title="Title protected during mystery phase"></div>
+
+            <div id="velvetCurtain" class="velvet-curtain">
+              <div class="curtain-reel">🎞️</div>
+              <h3 class="curtain-title">Guess the Movie</h3>
+              <p id="curtainStatus" class="curtain-status">Press Play to listen to the movie clip</p>
+              <div class="soundwave" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="clip-progress-wrap">
+                <div class="clip-progress-bar">
+                  <div id="clipProgressFill" class="clip-progress-fill"></div>
+                </div>
+                <div class="clip-time-label">
+                  <span id="clipElapsedLabel">00:00</span>
+                  <span id="clipDurationLabel">00:15</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="liftedHud" class="lifted-hud">
+              <span id="liftedTimerText">00:00 / 00:15</span>
+              <span>🔒 Title Shield Active</span>
+            </div>
+
+            <div id="playerFallbackOverlay" class="player-fallback-overlay">
+              <h4 id="fallbackTitle">Video Stream Unavailable</h4>
+              <p id="fallbackDesc">YouTube could not load this embed here. Switch to the backup clip, load a local MP4 file, or skip this round.</p>
+              <div class="fallback-btn-row">
+                <button id="fallbackBackupBtn" class="btn btn-gold btn-sm" onclick="useBackupClipForCurrentRound()">🔄 Switch Backup Clip</button>
+                <button class="btn btn-ghost btn-sm" onclick="triggerLocalMp4ForCurrentRound()">📁 Load Local MP4</button>
+                <a id="fallbackOpenYtLink" class="btn btn-subtle btn-sm" href="#" target="_blank" rel="noopener noreferrer">↗ Open on YouTube</a>
+                <button class="btn btn-subtle btn-sm" onclick="skipCurrentRound()">⏭ Skip Round</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="playback-bar">
+            <button id="playClipBtn" class="btn btn-gold" onclick="togglePlayClip()">▶ Play Clip (15s)</button>
+            <button class="btn btn-ghost" onclick="replayClip()">↺ Replay</button>
+            <button id="curtainToggleBtn" class="btn btn-crimson" onclick="toggleCurtain()">👁 Lift Curtain (Video Hint)</button>
+            <button id="hintToggleBtn" class="btn btn-ghost" onclick="toggleTextHint()">💡 Text Hint</button>
+            <button class="btn btn-gold" onclick="revealAnswer()">✨ Reveal Answer →</button>
+          </div>
+
+          <div id="textHintCard" class="text-hint-card"></div>
+        </div>
+
+        <!-- Sub-state B: Answer Reveal Phase -->
+        <div id="subview-reveal" class="subview">
+          <div class="reveal-card">
+            <div class="poster-frame">
+              <img id="revealPosterImg" src="" alt="Movie scene still" />
+              <div class="poster-fallback-art">
+                <span style="font-size:44px;">🎬</span>
+                <span id="revealFallbackTitle" style="font-family:var(--font-display);font-size:20px;color:var(--gold-bright);"></span>
+              </div>
+              <span id="revealYearStamp" class="poster-year-stamp">1992</span>
+            </div>
+            <div class="reveal-info">
+              <span id="revealTagPill" class="cinema-pill">🎄 Answer Reveal</span>
+              <h2 id="revealMovieTitle" class="display-title reveal-movie-title">Home Alone 2 (1992)</h2>
+              <blockquote id="revealQuote" class="reveal-quote">"Excuse me, where's the lobby?"</blockquote>
+              <p id="revealHostNote" class="reveal-host-note"></p>
+              <div class="reveal-actions">
+                <button class="btn btn-ghost" onclick="openUnmaskedTheatre(currentRoundIndex)">🎬 Watch Full Clip (Unmasked)</button>
+                <button id="revealNextBtn" class="btn btn-gold" onclick="nextStep()">Next Round →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 13: AND THE WINNER IS -->
+    <section id="slide-winners" class="slide">
+      <div class="section-header" style="margin-bottom: 16px;">
+        <span class="cinema-pill">🌟 Grand Finale Award</span>
+        <h2 class="display-title section-title">And the Winner Is...</h2>
+      </div>
+      <div id="winnersGrid" class="winners-grid">
+        <div id="winnerMasterCard" class="winner-stage-card">
+          <span style="font-size:44px;">🏆</span>
+          <h3 style="margin:0; font-family:var(--font-display); font-size:28px; color:var(--gold-bright);">The Movie Master</h3>
+          <div id="masterSpotlightBox" class="winner-spotlight-box"></div>
+          <div id="topLeaderboardPills" class="top-leaderboard-pills"></div>
+          <div id="masterActionsRow" style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;"></div>
+        </div>
+      </div>
+      <div style="margin-top: clamp(16px, 2.4vh, 26px);">
+        <button class="btn btn-gold" onclick="nextStep()">Merry Christmas Finale →</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 14: MERRY CHRISTMAS -->
+    <section id="slide-finale" class="slide">
+      <div class="finale-wrap">
+        <span class="cinema-pill crimson">🎄 Toastmasters December Special</span>
+        <h1 class="display-title finale-title">Merry Christmas!</h1>
+        <p class="cover-subtitle" style="margin-top:0;">Thank you for sharing your voices, laughter &amp; stories tonight ✨</p>
+        <div class="cover-divider">🎬 🎄 🏆</div>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center;">
+          <button class="btn btn-gold btn-lg" onclick="launchConfettiBurst()">🎉 Launch Confetti</button>
+          <button class="btn btn-crimson btn-lg" onclick="openUnmaskedTheatre(9)">🎶 Replay Love Actually Finale</button>
+          <button class="btn btn-ghost btn-lg" onclick="goToSlide('cover')">↺ Back to Cover</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- AUTO-HIDING HOST MICRO-TOOLBAR (hover bottom edge or press H) -->
+  <div class="host-dock-zone" aria-label="Host Controls Hover Area">
+    <nav class="host-dock" aria-label="Host Controls">
+      <button class="dock-btn" onclick="prevStep()" title="Previous (←)">◀</button>
+      <select id="slideJumpSelect" class="dock-select" aria-label="Jump to slide" onchange="handleSlideJump(this.value)"></select>
+      <button class="dock-btn" onclick="nextStep()" title="Next (→)">▶</button>
+      <div class="dock-sep"></div>
+      <button class="dock-btn" onclick="openModal('scoreModal')" title="Scoreboard (P)">🏆 Scores</button>
+      <button class="dock-btn" onclick="openModal('scriptModal')" title="Host Script (G)">🎤 Script</button>
+      <button class="dock-btn" onclick="openModal('tunerModal')" title="Clip Tuner (T)">🎛️ Tuner</button>
+      <div class="dock-sep"></div>
+      <button id="dockSnowBtn" class="dock-btn active" onclick="toggleSnow()" title="Toggle Snow (S)">❄️ Snow</button>
+      <button id="dockSoundBtn" class="dock-btn active" onclick="toggleSound()" title="Mute/Unmute Sound (M)">🔊 Sound</button>
+      <button id="dockPinBtn" class="dock-btn" onclick="toggleHostDock()" title="Pin/Unpin Dock (H)">📌 Dock</button>
+      <button class="dock-btn" onclick="toggleFullscreen()" title="Fullscreen (F)">⛶</button>
+    </nav>
+  </div>
+
+  <!-- MODAL: SCOREBOARD (P) -->
+  <div id="scoreModal" class="overlay-backdrop" onclick="backdropClose(event, 'scoreModal')">
+    <div class="modal-panel" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2>🏆 Scoreboard — The Movie Master</h2>
+        <button class="btn btn-subtle btn-sm" onclick="closeModal('scoreModal')">Esc ✕</button>
+      </div>
+      <p style="margin:0; font-size:13px; color:var(--ivory-muted);">
+        Track correct guesses to crown <strong>The Movie Master</strong>. Prioritise Guests &amp; new voices!
+      </p>
+      <div class="score-add-row">
+        <input id="playerNameInput" class="text-input" type="text" placeholder="Participant name..." onkeydown="if(event.key==='Enter'){addOrUpdateParticipant(true);}" />
+        <label class="guest-toggle">
+          <input id="playerGuestCheckbox" type="checkbox" />
+          <span>Guest 🌟</span>
+        </label>
+        <button class="btn btn-gold btn-sm" onclick="addOrUpdateParticipant(true)">+1 Correct</button>
+      </div>
+      <div id="scoreStatsBar" style="font-size:12px; color:var(--gold); display:flex; gap:16px; flex-wrap:wrap;"></div>
+      <div id="scoreListContainer" class="score-list"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-top:6px; border-top:1px solid rgba(255,255,255,0.08);">
+        <button id="resetScoresBtn" class="btn btn-subtle btn-sm" onclick="handleResetScoresClick()">🗑 Reset All Scores</button>
+        <button class="btn btn-gold btn-sm" onclick="closeModal('scoreModal'); goToSlide('winners');">Go to Winner →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HOST SCRIPT (G) -->
+  <div id="scriptModal" class="overlay-backdrop" onclick="backdropClose(event, 'scriptModal')">
+    <div class="modal-panel" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2>🎤 Game Master Opening Script &amp; Cues</h2>
+        <button class="btn btn-subtle btn-sm" onclick="closeModal('scriptModal')">Esc ✕</button>
+      </div>
+      <div class="keywords-strip">
+        <span>Christmas</span> <span>→</span> <span>Cinema</span> <span>→</span> <span>Guess</span> <span>→</span> <span>Prize</span> <span>→</span> <span>Action</span>
+      </div>
+      <div class="script-body">
+        <p>Good evening, everyone!</p>
+        <p>It’s December, it’s almost Christmas, and tonight, we’re turning this room into a mini cinema!</p>
+        <p>Welcome to our <strong>Movie Night Challenge!</strong></p>
+        <p>I’ll play a short movie clip, and your job is to guess the movie. If you know the answer, simply raise your hand.</p>
+        <p>Every correct answer earns you one point, and whoever gets the most right tonight will be crowned our <strong>Movie Master!</strong></p>
+        <p>So don’t be shy — jump in, have fun, and enjoy the show.</p>
+        <p>Are you ready? <strong>Lights, camera, action!</strong></p>
+      </div>
+      <div id="scriptCurrentCueBox" style="background:rgba(178,34,52,0.16); border:1px solid rgba(217,56,77,0.38); border-radius:14px; padding:14px 16px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: REHEARSAL / CLIP TUNER (T) -->
+  <div id="tunerModal" class="overlay-backdrop" onclick="backdropClose(event, 'tunerModal')">
+    <div class="modal-panel wide" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2>🎛️ Rehearsal &amp; Clip Tuner</h2>
+        <button class="btn btn-subtle btn-sm" onclick="closeModal('tunerModal')">Esc ✕</button>
+      </div>
+      <p style="margin:0; font-size:13px; color:var(--ivory-muted);">
+        All 10 clips are YouTube-embeddable &amp; SG-verified. Clips marked <strong>Spot-check</strong> are full scenes — preview &amp; tweak <code>Start / End (s)</code> or load a local MP4 before the meeting.
+      </p>
+      <div id="tunerListContainer" class="tuner-list"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid rgba(255,255,255,0.08);">
+        <button id="resetTunerBtn" class="btn btn-subtle btn-sm" onclick="handleResetTunerClick()">↺ Reset Clips to Defaults</button>
+        <button class="btn btn-gold btn-sm" onclick="closeModal('tunerModal')">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: UNMASKED CINEMA THEATRE -->
+  <div id="unmaskedModal" class="overlay-backdrop" onclick="backdropClose(event, 'unmaskedModal')">
+    <div class="modal-panel wide" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2 id="unmaskedTitle">🎬 Full Clip Theatre</h2>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-ghost btn-sm" onclick="restartUnmaskedFromZero()">↺ Play from 0:00</button>
+          <button class="btn btn-subtle btn-sm" onclick="closeUnmaskedTheatre()">Esc ✕</button>
+        </div>
+      </div>
+      <div class="unmasked-player-box">
+        <div id="ytUnmaskedHost"></div>
+        <video id="localUnmaskedVideo" controls playsinline></video>
+      </div>
+      <p id="unmaskedSubtitle" style="margin:0; font-size:13px; color:var(--ivory-muted);"></p>
+    </div>
+  </div>
+
+  <!-- MODAL: TIE-BREAKER BONUS CLIP -->
+  <div id="tieModal" class="overlay-backdrop" onclick="backdropClose(event, 'tieModal')">
+    <div class="modal-panel wide" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2>⚡ Sudden-Death Tie-Breaker — Bonus Clip</h2>
+        <button class="btn btn-subtle btn-sm" onclick="closeTieBreakerModal()">Esc ✕</button>
+      </div>
+      <div class="cinema-viewport" style="width:min(100%, 540px, calc((100vh - 340px) * 16 / 9)); margin:0 auto;">
+        <div class="spoiler-crop-wrap">
+          <div id="ytTieHost" style="position:absolute; left:0; top:-66px; width:100%; height:calc(100% + 132px);"></div>
+        </div>
+        <div class="matte-bar top"></div>
+        <div class="matte-bar bottom"></div>
+        <div class="pointer-shield"></div>
+        <div id="tieCurtain" class="velvet-curtain">
+          <div class="curtain-reel">⚡</div>
+          <h3 class="curtain-title">Sudden-Death Tie-Breaker</h3>
+          <p id="tieCurtainStatus" class="curtain-status">Fastest correct hand among tied players wins The Movie Master!</p>
+          <div class="soundwave"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+        <button class="btn btn-gold btn-sm" onclick="playTieBreakerClip()">▶ Play Tie-Breaker (15s)</button>
+        <button class="btn btn-crimson btn-sm" onclick="toggleTieCurtain()">👁 Lift Curtain</button>
+        <button class="btn btn-ghost btn-sm" onclick="revealTieBreakerAnswer()">✨ Reveal Answer</button>
+      </div>
+      <div id="tieAnswerRevealBox" style="display:none; text-align:center; color:var(--gold-bright); font-family:var(--font-display); font-size:20px;">
+        Answer: Home Alone 2: Lost in New York (1992) — "Merry Christmas, ya filthy animal!"
+      </div>
+      <div style="border-top:1px solid rgba(255,255,255,0.1); padding-top:12px;">
+        <div style="font-size:13px; color:var(--ivory-muted); margin-bottom:8px; text-align:center;">Click the Tie-Breaker winner to award +1 pt &amp; crown The Movie Master:</div>
+        <div id="tiePlayersList" style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file input for local MP4 selection -->
+  <input id="localMp4Picker" type="file" accept="video/mp4,video/*" style="display:none;" />
+
+  <script>
+    /* ================================================================
+       VERIFIED 10-ROUND MOVIE DATASET + TIE-BREAKER
+       All 10 IDs verified oembed=OK, embed_blocked=False, SG_YES
+    ================================================================ */
+    const DEFAULT_MOVIES = [
+      {
+        id: 1,
+        title: "Home Alone 2: Lost in New York",
+        year: 1992,
+        tag: "🎄 Christmas Warm-Up",
+        difficulty: 1,
+        youtubeId: "LDsVVBnBurw",
+        start: 0,
+        end: 7,
+        backupYoutubeId: "o2hns-iWFPg",
+        backupStart: 85,
+        backupEnd: 100,
+        timingVerified: true,
+        quote: "Excuse me, where's the lobby? — Down the hall and to the left.",
+        hint: "1992 Christmas Comedy · Lost in New York City, checking into the famous Plaza Hotel.",
+        hostNote: "Exact 7-second clip (00:26:43). Easy holiday warm-up!"
+      },
+      {
+        id: 2,
+        title: "Titanic",
+        year: 1997,
+        tag: "🚢 All-Time Classic",
+        difficulty: 1,
+        youtubeId: "sRkrvgy-feU",
+        start: 133,
+        end: 148,
+        backupYoutubeId: "_qTZRD1_ybQ",
+        backupStart: 35,
+        backupEnd: 55,
+        timingVerified: true,
+        quote: "Open your eyes... I'm flying, Jack!",
+        hint: "1997 Epic Romance · Directed by James Cameron · Aboard an 'unsinkable' ocean liner.",
+        hostNote: "Iconic bow deck 'I'm flying, Jack!' scene — zero kissing (133s–148s, JoBlo 4K). Paramount's non-kissing 'You Jump, I Jump' clip is available as Backup."
+      },
+      {
+        id: 3,
+        title: "Forrest Gump",
+        year: 1994,
+        tag: "🍫 Iconic Quote",
+        difficulty: 1,
+        youtubeId: "vdtqSaJO-iM",
+        start: 35,
+        end: 50,
+        backupYoutubeId: "",
+        backupStart: 0,
+        backupEnd: 15,
+        timingVerified: true,
+        quote: "Mama always said life was like a box of chocolates. You never know what you're gonna get.",
+        hint: "1994 Comedy-Drama · Stories shared from a park bench while waiting for the bus.",
+        hostNote: "Paramount official full bench scene — classic warm-up!"
+      },
+      {
+        id: 4,
+        title: "Star Wars: A New Hope",
+        year: 1977,
+        tag: "⚔️ Sci-Fi Classic",
+        difficulty: 1,
+        youtubeId: "pOVnogzqkXw",
+        start: 98,
+        end: 110,
+        backupYoutubeId: "D9XYKY4Km20",
+        backupStart: 0,
+        backupEnd: 8,
+        timingVerified: true,
+        quote: "Hey, Luke... May the Force be with you.",
+        hint: "1977 Space Opera · A long time ago in a galaxy far, far away...",
+        hostNote: "Han Solo's iconic send-off to Luke before the Death Star run (98s–110s)."
+      },
+      {
+        id: 5,
+        title: "Dune",
+        year: 2021,
+        tag: "🏜️ Level Up",
+        difficulty: 2,
+        youtubeId: "QCScW8vVnB4",
+        start: 110,
+        end: 125,
+        backupYoutubeId: "PhfgN9sq5Xs",
+        backupStart: 45,
+        backupEnd: 60,
+        timingVerified: true,
+        quote: "My road leads into the desert. I can see it.",
+        hint: "2021 Sci-Fi Epic · Directed by Denis Villeneuve · Giant sandworms on planet Arrakis.",
+        hostNote: "Paul Atreides joining the Fremen — exact 'My road leads into the desert' speech (110s–125s)."
+      },
+      {
+        id: 6,
+        title: "Project Hail Mary",
+        year: 2026,
+        tag: "🚀 2026 New Release",
+        difficulty: 2,
+        youtubeId: "CAz2zzu99Oc",
+        start: 17,
+        end: 30,
+        backupYoutubeId: "uK9TONmks14",
+        backupStart: 26,
+        backupEnd: 42,
+        timingVerified: true,
+        quote: "I watch Grace sleep. — That's a little weird. — Safe. Eridians must watch sleep.",
+        hint: "2026 Sci-Fi Adventure · Starring Ryan Gosling · An astronaut and his adorable alien engineer friend.",
+        hostNote: "Adorable 'You watch me sleep' Rocky & Grace moment (17s–30s); widescreen deleted sleep scene available as backup."
+      },
+      {
+        id: 7,
+        title: "The Odyssey",
+        year: 2026,
+        tag: "🔥 Hard Mode · 2026",
+        difficulty: 3,
+        youtubeId: "zysjDwYU59M",
+        start: 2,
+        end: 18,
+        backupYoutubeId: "f_bKjZeJBBI",
+        backupStart: 12,
+        backupEnd: 35,
+        timingVerified: true,
+        quote: "A face... a fleet... a war... a man... a thought... a trick to break the walls of Troy.",
+        hint: "2026 Mythic Epic · Directed by Christopher Nolan · Homer's legendary ten-year voyage home.",
+        hostNote: "Pure spoken 'A face, a fleet, a war, a man' narration without pop song overlay (2s–18s; stops before 'Troy' spoils it)."
+      },
+      {
+        id: 8,
+        title: "Life Is Beautiful",
+        year: 1997,
+        tag: "🇮🇹 Foreign Film Challenge",
+        difficulty: 3,
+        youtubeId: "JDOE1WDC6qU",
+        start: 8,
+        end: 25,
+        backupYoutubeId: "btRNa3CItMc",
+        backupStart: 65,
+        backupEnd: 82,
+        timingVerified: true,
+        quote: "Buongiorno, Principessa!",
+        hint: "1997 Italian Masterpiece · Academy Award winner · A father turns tragedy into a game for his son.",
+        hostNote: "Original Italian 'Buongiorno, principessa!' greeting scenes (8s–25s); camp loudspeaker scene at 65s–82s as backup."
+      },
+      {
+        id: 9,
+        title: "Dead Poets Society",
+        year: 1989,
+        tag: "🎤 Toastmasters Spirit",
+        difficulty: 1,
+        youtubeId: "TCfZ0WXeQXs",
+        start: 161,
+        end: 176,
+        backupYoutubeId: "sTXR7URMaHo",
+        backupStart: 0,
+        backupEnd: 15,
+        timingVerified: true,
+        quote: "O Captain! My Captain!",
+        hint: "1989 Classic Drama · Starring Robin Williams · 'Carpe Diem — seize the day!'",
+        hostNote: "Iconic desk-standing 'O Captain! My Captain!' climax (161s–176s) — courage and finding your own voice!"
+      },
+      {
+        id: 10,
+        title: "Love Actually",
+        year: 2003,
+        tag: "🎄 Christmas Finale",
+        difficulty: 1,
+        youtubeId: "6qCC7B0xtIw",
+        start: 33,
+        end: 48,
+        backupYoutubeId: "wIfSdo2bTCo",
+        backupStart: 30,
+        backupEnd: 45,
+        timingVerified: true,
+        quote: "All I want for Christmas is you!",
+        hint: "2003 Christmas Rom-Com · London's most heartwarming holiday ensemble cast.",
+        hostNote: "Christmas musical finale! Starts right on the singing (33s–48s); click 'Watch Full Clip' after reveal to end in festive music."
+      }
+    ];
+
+    const TIE_BREAKER_CLIP = {
+      title: "Home Alone 2: Lost in New York",
+      year: 1992,
+      youtubeId: "o2hns-iWFPg",
+      start: 85,
+      end: 100
+    };
+
+    const STORAGE_KEY = "tm_movie_night_2026_state_v3";
+
+    /* ================================================================
+       STATE & PERSISTENCE
+    ================================================================ */
+    function buildDefaultClipOverrides() {
+      return DEFAULT_MOVIES.map(m => ({
+        id: m.id,
+        skipped: false,
+        sourceMode: "primary", // "primary" | "backup" | "local"
+        customYoutubeId: m.youtubeId,
+        start: m.start,
+        end: m.end,
+        backupStart: m.backupStart,
+        backupEnd: m.backupEnd
+      }));
+    }
+
+    let appState = {
+      snowEnabled: true,
+      soundEnabled: true,
+      participants: [], // { id, name, score, isGuest }
+      whiteboardMasterName: "",
+      clipConfigs: buildDefaultClipOverrides()
+    };
+
+    // Runtime-only state (not persisted)
+    const localVideoUrls = {}; // roundId -> ObjectURL
+    let currentSlide = "cover"; // "cover" | "rules" | "awards-intro" | "movie" | "winners" | "finale"
+    let currentRoundIndex = 0; // 0..9
+    let currentSubstate = "mystery"; // "mystery" | "reveal"
+    let curtainLifted = false;
+    let hintVisible = false;
+    let clipIsPlaying = false;
+    let clipFinished = false;
+    let hostDockPinned = false;
+    let pendingLocalRoundId = null;
+    let resetScoresConfirmArmed = false;
+    let resetTunerConfirmArmed = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          if (typeof parsed.snowEnabled === "boolean") appState.snowEnabled = parsed.snowEnabled;
+          if (typeof parsed.soundEnabled === "boolean") appState.soundEnabled = parsed.soundEnabled;
+          if (Array.isArray(parsed.participants)) appState.participants = parsed.participants;
+          if (typeof parsed.whiteboardMasterName === "string") appState.whiteboardMasterName = parsed.whiteboardMasterName;
+          if (Array.isArray(parsed.clipConfigs)) {
+            appState.clipConfigs = DEFAULT_MOVIES.map(m => {
+              const saved = parsed.clipConfigs.find(c => c.id === m.id);
+              return saved ? {
+                id: m.id,
+                skipped: Boolean(saved.skipped),
+                sourceMode: saved.sourceMode === "backup" && m.backupYoutubeId ? "backup" : "primary",
+                customYoutubeId: typeof saved.customYoutubeId === "string" && saved.customYoutubeId.trim() ? saved.customYoutubeId.trim() : m.youtubeId,
+                start: Number.isFinite(Number(saved.start)) ? Math.max(0, Number(saved.start)) : m.start,
+                end: Number.isFinite(Number(saved.end)) ? Math.max(1, Number(saved.end)) : m.end,
+                backupStart: Number.isFinite(Number(saved.backupStart)) ? Math.max(0, Number(saved.backupStart)) : m.backupStart,
+                backupEnd: Number.isFinite(Number(saved.backupEnd)) ? Math.max(1, Number(saved.backupEnd)) : m.backupEnd
+              } : {
+                id: m.id, skipped: false, sourceMode: "primary",
+                customYoutubeId: m.youtubeId, start: m.start, end: m.end,
+                backupStart: m.backupStart, backupEnd: m.backupEnd
+              };
+            });
+          }
+        }
+      } catch (e) {
+        // Ignore storage corruption
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        // Ignore quota errors
+      }
+    }
+
+    function getRoundConfig(index) {
+      const m = DEFAULT_MOVIES[index];
+      const cfg = appState.clipConfigs[index];
+      const hasLocal = Boolean(localVideoUrls[m.id]);
+      const useLocal = cfg.sourceMode === "local" && hasLocal;
+      const useBackup = cfg.sourceMode === "backup" && Boolean(m.backupYoutubeId);
+      const activeYtId = useBackup ? m.backupYoutubeId : (cfg.customYoutubeId || m.youtubeId);
+      const start = useBackup ? cfg.backupStart : cfg.start;
+      const end = Math.max(start + 1, useBackup ? cfg.backupEnd : cfg.end);
+      return {
+        movie: m,
+        cfg,
+        useLocal,
+        localUrl: hasLocal ? localVideoUrls[m.id] : "",
+        useBackup,
+        activeYtId,
+        start,
+        end,
+        duration: Math.max(1, end - start)
+      };
+    }
+
+    /* ================================================================
+       WEB AUDIO API SYNTHESIZER (100% OFFLINE)
+    ================================================================ */
+    let audioCtx = null;
+    function ensureAudioCtx() {
+      if (!appState.soundEnabled) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.18, type = "sine", gainPeak = 0.14, delay = 0) {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playRevealChime() {
+      playTone(523.25, 0.25, "triangle", 0.14, 0);
+      playTone(659.25, 0.28, "triangle", 0.14, 0.09);
+      playTone(783.99, 0.45, "triangle", 0.16, 0.18);
+    }
+
+    function playPointDing() {
+      playTone(880, 0.16, "sine", 0.12, 0);
+      playTone(1174.66, 0.22, "sine", 0.10, 0.08);
+    }
+
+    function playFanfare() {
+      playTone(523.25, 0.18, "triangle", 0.16, 0);
+      playTone(659.25, 0.18, "triangle", 0.16, 0.12);
+      playTone(783.99, 0.20, "triangle", 0.16, 0.24);
+      playTone(1046.50, 0.60, "triangle", 0.20, 0.36);
+    }
+
+    /* ================================================================
+       SNOWFALL & CONFETTI CANVASES
+    ================================================================ */
+    const snowCanvas = document.getElementById("snowCanvas");
+    const snowCtx = snowCanvas.getContext("2d");
+    const flakes = [];
+
+    function initSnow() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      flakes.length = 0;
+      const count = Math.min(70, Math.floor(window.innerWidth / 22));
+      for (let i = 0; i < count; i++) {
+        flakes.push({
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          r: 1.1 + Math.random() * 2.4,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: 0.35 + Math.random() * 0.75,
+          alpha: 0.18 + Math.random() * 0.45
+        });
+      }
+    }
+
+    function animateSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      if (appState.snowEnabled) {
+        for (const f of flakes) {
+          f.x += f.vx;
+          f.y += f.vy;
+          if (f.y > snowCanvas.height + 8) { f.y = -8; f.x = Math.random() * snowCanvas.width; }
+          if (f.x > snowCanvas.width + 8) f.x = -8;
+          if (f.x < -8) f.x = snowCanvas.width + 8;
+          snowCtx.beginPath();
+          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          snowCtx.fillStyle = `rgba(247, 223, 168, ${f.alpha})`;
+          snowCtx.fill();
+        }
+      }
+      requestAnimationFrame(animateSnow);
+    }
+
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const confettiCtx = confettiCanvas.getContext("2d");
+    let confettiPieces = [];
+    let confettiAnimating = false;
+
+    function resizeCanvases() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function launchConfettiBurst() {
+      playFanfare();
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      const colors = ["#F7DFA8", "#E5C17B", "#D9384D", "#FFF5DC", "#22C55E"];
+      for (let i = 0; i < 140; i++) {
+        confettiPieces.push({
+          x: window.innerWidth * (0.2 + Math.random() * 0.6),
+          y: window.innerHeight * 0.35,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -4 - Math.random() * 11,
+          w: 6 + Math.random() * 7,
+          h: 4 + Math.random() * 5,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          color: colors[i % colors.length],
+          alpha: 1
+        });
+      }
+      if (!confettiAnimating) {
+        confettiAnimating = true;
+        requestAnimationFrame(stepConfetti);
+      }
+    }
+
+    function stepConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiPieces = confettiPieces.filter(p => p.alpha > 0.02 && p.y < confettiCanvas.height + 30);
+      for (const p of confettiPieces) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.28;
+        p.vx *= 0.99;
+        p.rot += p.vrot;
+        if (p.y > confettiCanvas.height * 0.78) p.alpha -= 0.02;
+        confettiCtx.save();
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate(p.rot);
+        confettiCtx.globalAlpha = Math.max(0, p.alpha);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        confettiCtx.restore();
+      }
+      if (confettiPieces.length > 0) {
+        requestAnimationFrame(stepConfetti);
+      } else {
+        confettiAnimating = false;
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    /* ================================================================
+       YOUTUBE IFRAME API & DUAL VIDEO ENGINE
+    ================================================================ */
+    let ytApiReady = false;
+    let ytApiRequested = false;
+    let mysteryPlayer = null;
+    let mysteryPlayerReady = false;
+    let mysteryLoadedVid = null;
+    let unmaskedPlayer = null;
+    let tiePlayer = null;
+    let playbackMonitorTimer = null;
+    let tieMonitorTimer = null;
+
+    function loadYouTubeIframeApi() {
+      if (ytApiRequested || window.YT && window.YT.Player) {
+        if (window.YT && window.YT.Player) ytApiReady = true;
+        return;
+      }
+      ytApiRequested = true;
+      const tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      tag.async = true;
+      tag.onerror = () => {
+        ytApiReady = false;
+        if (currentSlide === "movie" && currentSubstate === "mystery") {
+          const info = getRoundConfig(currentRoundIndex);
+          if (!info.useLocal) {
+            showFallbackOverlay("Offline / YouTube Unreachable", "Could not reach YouTube IFrame API. Load a local MP4 file or skip this round.");
+          }
+        }
+      };
+      document.head.appendChild(tag);
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytApiReady = true;
+      if (currentSlide === "movie" && currentSubstate === "mystery") {
+        mountOrCueMysteryPlayer(false);
+      }
+    };
+
+    function getYtOriginParam() {
+      return window.location.protocol.startsWith("http") ? window.location.origin : undefined;
+    }
+
+    function stopMysteryPlayback() {
+      clipIsPlaying = false;
+      clearInterval(playbackMonitorTimer);
+      playbackMonitorTimer = null;
+      document.getElementById("velvetCurtain").classList.remove("is-playing");
+      const localVid = document.getElementById("localMysteryVideo");
+      if (localVid && !localVid.paused) localVid.pause();
+      if (mysteryPlayer && mysteryPlayerReady && typeof mysteryPlayer.pauseVideo === "function") {
+        try { mysteryPlayer.pauseVideo(); } catch (e) {}
+      }
+      updatePlayBtnLabel();
+    }
+
+    function showFallbackOverlay(title, desc) {
+      const info = getRoundConfig(currentRoundIndex);
+      document.getElementById("fallbackTitle").textContent = title;
+      document.getElementById("fallbackDesc").textContent = desc;
+      const backupBtn = document.getElementById("fallbackBackupBtn");
+      backupBtn.style.display = (info.movie.backupYoutubeId && !info.useBackup) ? "inline-flex" : "none";
+      document.getElementById("fallbackOpenYtLink").href = `https://www.youtube.com/watch?v=${info.activeYtId}&t=${Math.floor(info.start)}s`;
+      document.getElementById("playerFallbackOverlay").classList.add("visible");
+    }
+
+    function hideFallbackOverlay() {
+      document.getElementById("playerFallbackOverlay").classList.remove("visible");
+    }
+
+    function mountOrCueMysteryPlayer(autoPlay = false) {
+      const info = getRoundConfig(currentRoundIndex);
+      hideFallbackOverlay();
+
+      const localVid = document.getElementById("localMysteryVideo");
+      const ytHost = document.getElementById("ytMysteryHost");
+
+      if (info.useLocal) {
+        if (mysteryPlayer && mysteryPlayerReady) {
+          try { mysteryPlayer.pauseVideo(); } catch (e) {}
+        }
+        ytHost.style.display = "none";
+        localVid.classList.add("active");
+        if (localVid.src !== info.localUrl) {
+          localVid.src = info.localUrl;
+        }
+        localVid.currentTime = info.start;
+        if (autoPlay) startLocalPlayback(info);
+        return;
+      }
+
+      localVid.classList.remove("active");
+      localVid.pause();
+      ytHost.style.display = "block";
+
+      if (!window.YT || !window.YT.Player) {
+        loadYouTubeIframeApi();
+        setTimeout(() => {
+          if (!ytApiReady && currentSlide === "movie" && currentSubstate === "mystery" && !getRoundConfig(currentRoundIndex).useLocal) {
+            showFallbackOverlay("Waiting for YouTube Player", "YouTube player is still loading or blocked offline. You can load a local MP4 or open directly on YouTube.");
+          }
+        }, 4500);
+        return;
+      }
+
+      if (mysteryPlayer && mysteryPlayerReady) {
+        try {
+          if (mysteryLoadedVid !== info.activeYtId) {
+            mysteryLoadedVid = info.activeYtId;
+            if (autoPlay) {
+              mysteryPlayer.loadVideoById({ videoId: info.activeYtId, startSeconds: info.start });
+            } else {
+              mysteryPlayer.cueVideoById({ videoId: info.activeYtId, startSeconds: info.start });
+            }
+          } else {
+            mysteryPlayer.seekTo(info.start, true);
+            if (autoPlay) mysteryPlayer.playVideo();
+          }
+          if (autoPlay) startYtPlaybackMonitor(info);
+          return;
+        } catch (e) {}
+      }
+
+      // Create fresh YT Player inside #ytMysteryHost
+      mysteryPlayerReady = false;
+      mysteryLoadedVid = info.activeYtId;
+      const vars = {
+        controls: 0,
+        modestbranding: 1,
+        rel: 0,
+        fs: 0,
+        iv_load_policy: 3,
+        disablekb: 1,
+        playsinline: 1,
+        start: Math.floor(info.start)
+      };
+      const origin = getYtOriginParam();
+      if (origin) vars.origin = origin;
+
+      mysteryPlayer = new YT.Player("ytMysteryHost", {
+        videoId: info.activeYtId,
+        playerVars: vars,
+        events: {
+          onReady: () => {
+            mysteryPlayerReady = true;
+            if (autoPlay) {
+              mysteryPlayer.seekTo(info.start, true);
+              mysteryPlayer.playVideo();
+              startYtPlaybackMonitor(info);
+            }
+          },
+          onError: (ev) => {
+            stopMysteryPlayback();
+            const code = ev && ev.data;
+            const hintMsg = code === 153 || window.location.protocol === "file:"
+              ? "YouTube Error 153 occurs under file://. Launch via Start_Movie_Night.command (localhost) or load a local MP4."
+              : `YouTube embed error (${code || "restricted"}). Try the backup clip or load a local MP4.`;
+            showFallbackOverlay("Clip Could Not Play in Embed", hintMsg);
+          }
+        }
+      });
+    }
+
+    function startLocalPlayback(info) {
+      const localVid = document.getElementById("localMysteryVideo");
+      clipFinished = false;
+      clipIsPlaying = true;
+      document.getElementById("velvetCurtain").classList.add("is-playing");
+      document.getElementById("curtainStatus").textContent = "Playing movie clip... listen closely!";
+      updatePlayBtnLabel();
+      if (localVid.currentTime < info.start || localVid.currentTime >= info.end) {
+        localVid.currentTime = info.start;
+      }
+      localVid.play().catch(() => {});
+      clearInterval(playbackMonitorTimer);
+      playbackMonitorTimer = setInterval(() => {
+        const cur = localVid.currentTime || info.start;
+        updateClipProgressUI(cur, info);
+        if (cur >= info.end) {
+          finishClipAtEnd(info);
+        }
+      }, 120);
+    }
+
+    function startYtPlaybackMonitor(info) {
+      clipFinished = false;
+      clipIsPlaying = true;
+      document.getElementById("velvetCurtain").classList.add("is-playing");
+      document.getElementById("curtainStatus").textContent = "Playing movie clip... listen closely!";
+      updatePlayBtnLabel();
+      clearInterval(playbackMonitorTimer);
+      playbackMonitorTimer = setInterval(() => {
+        if (!mysteryPlayer || !mysteryPlayerReady || typeof mysteryPlayer.getCurrentTime !== "function") return;
+        const st = mysteryPlayer.getPlayerState();
+        const cur = mysteryPlayer.getCurrentTime();
+        if (st === YT.PlayerState.PLAYING) {
+          updateClipProgressUI(cur, info);
+          if (cur >= info.end) {
+            finishClipAtEnd(info);
+          }
+        } else if (st === YT.PlayerState.ENDED) {
+          finishClipAtEnd(info);
+        }
+      }, 150);
+    }
+
+    function finishClipAtEnd(info) {
+      stopMysteryPlayback();
+      clipFinished = true;
+      updateClipProgressUI(info.end, info);
+      document.getElementById("curtainStatus").textContent = "Hands Up! 🙋 Who knows this movie?";
+      updatePlayBtnLabel();
+    }
+
+    function formatSec(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function updateClipProgressUI(currentTime, info) {
+      const elapsed = Math.max(0, Math.min(info.duration, currentTime - info.start));
+      const pct = Math.max(0, Math.min(100, (elapsed / info.duration) * 100));
+      document.getElementById("clipProgressFill").style.width = `${pct}%`;
+      document.getElementById("clipElapsedLabel").textContent = formatSec(elapsed);
+      document.getElementById("clipDurationLabel").textContent = formatSec(info.duration);
+      document.getElementById("liftedTimerText").textContent = `${formatSec(elapsed)} / ${formatSec(info.duration)}`;
+    }
+
+    function updatePlayBtnLabel() {
+      const info = getRoundConfig(currentRoundIndex);
+      const btn = document.getElementById("playClipBtn");
+      if (clipIsPlaying) {
+        btn.textContent = "⏸ Pause Clip";
+      } else if (clipFinished) {
+        btn.textContent = `▶ Replay (${info.duration}s)`;
+      } else {
+        btn.textContent = `▶ Play Clip (${info.duration}s)`;
+      }
+    }
+
+    function togglePlayClip() {
+      ensureAudioCtx();
+      const info = getRoundConfig(currentRoundIndex);
+      if (clipIsPlaying) {
+        stopMysteryPlayback();
+        document.getElementById("curtainStatus").textContent = "Paused — ready for guesses or resume!";
+        return;
+      }
+      if (info.useLocal) {
+        if (clipFinished) document.getElementById("localMysteryVideo").currentTime = info.start;
+        startLocalPlayback(info);
+        return;
+      }
+      if (mysteryPlayer && mysteryPlayerReady && mysteryLoadedVid === info.activeYtId) {
+        const cur = mysteryPlayer.getCurrentTime ? mysteryPlayer.getCurrentTime() : info.start;
+        if (clipFinished || cur < info.start || cur >= info.end) {
+          mysteryPlayer.seekTo(info.start, true);
+        }
+        mysteryPlayer.playVideo();
+        startYtPlaybackMonitor(info);
+      } else {
+        mountOrCueMysteryPlayer(true);
+      }
+    }
+
+    function replayClip() {
+      ensureAudioCtx();
+      const info = getRoundConfig(currentRoundIndex);
+      clipFinished = false;
+      updateClipProgressUI(info.start, info);
+      if (info.useLocal) {
+        document.getElementById("localMysteryVideo").currentTime = info.start;
+        startLocalPlayback(info);
+        return;
+      }
+      if (mysteryPlayer && mysteryPlayerReady && mysteryLoadedVid === info.activeYtId) {
+        mysteryPlayer.seekTo(info.start, true);
+        mysteryPlayer.playVideo();
+        startYtPlaybackMonitor(info);
+      } else {
+        mountOrCueMysteryPlayer(true);
+      }
+    }
+
+    function toggleCurtain() {
+      curtainLifted = !curtainLifted;
+      const curtain = document.getElementById("velvetCurtain");
+      const hud = document.getElementById("liftedHud");
+      const btn = document.getElementById("curtainToggleBtn");
+      if (curtainLifted) {
+        curtain.classList.add("lifted");
+        hud.classList.add("visible");
+        btn.textContent = "🎭 Drop Curtain (Audio Only)";
+      } else {
+        curtain.classList.remove("lifted");
+        hud.classList.remove("visible");
+        btn.textContent = "👁 Lift Curtain (Video Hint)";
+      }
+    }
+
+    function toggleTextHint() {
+      hintVisible = !hintVisible;
+      const card = document.getElementById("textHintCard");
+      const btn = document.getElementById("hintToggleBtn");
+      card.classList.toggle("visible", hintVisible);
+      btn.classList.toggle("is-active", hintVisible);
+    }
+
+    function useBackupClipForCurrentRound() {
+      const cfg = appState.clipConfigs[currentRoundIndex];
+      cfg.sourceMode = "backup";
+      saveState();
+      hideFallbackOverlay();
+      mountOrCueMysteryPlayer(true);
+      showToast("Switched to Backup Clip");
+    }
+
+    function triggerLocalMp4ForRound(roundId) {
+      pendingLocalRoundId = roundId;
+      document.getElementById("localMp4Picker").click();
+    }
+
+    function triggerLocalMp4ForCurrentRound() {
+      triggerLocalMp4ForRound(DEFAULT_MOVIES[currentRoundIndex].id);
+    }
+
+    document.getElementById("localMp4Picker").addEventListener("change", (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file || pendingLocalRoundId === null) return;
+      if (localVideoUrls[pendingLocalRoundId]) {
+        URL.revokeObjectURL(localVideoUrls[pendingLocalRoundId]);
+      }
+      localVideoUrls[pendingLocalRoundId] = URL.createObjectURL(file);
+      const idx = DEFAULT_MOVIES.findIndex(m => m.id === pendingLocalRoundId);
+      if (idx >= 0) {
+        appState.clipConfigs[idx].sourceMode = "local";
+        saveState();
+        if (currentSlide === "movie" && currentRoundIndex === idx && currentSubstate === "mystery") {
+          mountOrCueMysteryPlayer(true);
+        }
+        renderClipTuner();
+        showToast(`Loaded local MP4 for Round ${idx + 1}: ${file.name}`);
+      }
+      ev.target.value = "";
+      pendingLocalRoundId = null;
+    });
+
+    /* ================================================================
+       UNMASKED CINEMA THEATRE MODAL
+    ================================================================ */
+    let unmaskedRoundIndex = 0;
+
+    function openUnmaskedTheatre(roundIdx) {
+      unmaskedRoundIndex = roundIdx;
+      const info = getRoundConfig(roundIdx);
+      stopMysteryPlayback();
+      document.getElementById("unmaskedTitle").textContent = `🎬 ${info.movie.title} (${info.movie.year})`;
+      document.getElementById("unmaskedSubtitle").textContent = info.movie.hostNote;
+      openModal("unmaskedModal");
+
+      const localEl = document.getElementById("localUnmaskedVideo");
+      const ytHost = document.getElementById("ytUnmaskedHost");
+
+      if (info.useLocal) {
+        if (unmaskedPlayer && typeof unmaskedPlayer.stopVideo === "function") {
+          try { unmaskedPlayer.stopVideo(); } catch (e) {}
+        }
+        ytHost.style.display = "none";
+        localEl.classList.add("active");
+        localEl.src = info.localUrl;
+        localEl.currentTime = info.start;
+        localEl.play().catch(() => {});
+        return;
+      }
+
+      localEl.classList.remove("active");
+      localEl.pause();
+      ytHost.style.display = "block";
+
+      if (window.YT && window.YT.Player) {
+        if (unmaskedPlayer && typeof unmaskedPlayer.loadVideoById === "function") {
+          unmaskedPlayer.loadVideoById({ videoId: info.activeYtId, startSeconds: info.start });
+        } else {
+          const vars = { controls: 1, autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1, start: Math.floor(info.start) };
+          const origin = getYtOriginParam();
+          if (origin) vars.origin = origin;
+          unmaskedPlayer = new YT.Player("ytUnmaskedHost", {
+            videoId: info.activeYtId,
+            playerVars: vars
+          });
+        }
+      }
+    }
+
+    function restartUnmaskedFromZero() {
+      const info = getRoundConfig(unmaskedRoundIndex);
+      if (info.useLocal) {
+        const localEl = document.getElementById("localUnmaskedVideo");
+        localEl.currentTime = 0;
+        localEl.play().catch(() => {});
+      } else if (unmaskedPlayer && typeof unmaskedPlayer.seekTo === "function") {
+        unmaskedPlayer.seekTo(0, true);
+        unmaskedPlayer.playVideo();
+      }
+    }
+
+    function closeUnmaskedTheatre() {
+      const localEl = document.getElementById("localUnmaskedVideo");
+      localEl.pause();
+      if (unmaskedPlayer && typeof unmaskedPlayer.pauseVideo === "function") {
+        try { unmaskedPlayer.pauseVideo(); } catch (e) {}
+      }
+      closeModal("unmaskedModal");
+    }
+
+    /* ================================================================
+       SLIDE NAVIGATION & ROUND RENDERING
+    ================================================================ */
+    function getActiveRoundIndices() {
+      return appState.clipConfigs
+        .map((c, idx) => (!c.skipped ? idx : -1))
+        .filter(idx => idx !== -1);
+    }
+
+    function setActiveSlideElement(slideId) {
+      document.querySelectorAll(".slide").forEach(el => el.classList.remove("active"));
+      document.getElementById(`slide-${slideId}`).classList.add("active");
+      currentSlide = slideId;
+      updateSlideJumpSelect();
+    }
+
+    function goToSlide(slideId) {
+      stopMysteryPlayback();
+      setActiveSlideElement(slideId);
+      if (slideId === "winners") renderWinnersSlide();
+      if (slideId === "finale") launchConfettiBurst();
+    }
+
+    function enterRound(index, substate = "mystery") {
+      stopMysteryPlayback();
+      currentRoundIndex = index;
+      currentSubstate = substate;
+      setActiveSlideElement("movie");
+      renderMovieRound();
+    }
+
+    function renderMovieRound() {
+      const info = getRoundConfig(currentRoundIndex);
+      const m = info.movie;
+
+      document.getElementById("roundNumberBadge").textContent = `ROUND ${String(m.id).padStart(2, "0")} / 10`;
+      document.getElementById("roundTagPill").textContent = m.tag;
+      const diffLabels = { 1: "⭐ Easy", 2: "⭐⭐ Medium", 3: "⭐⭐⭐ Hard" };
+      document.getElementById("roundDifficultyPill").textContent = diffLabels[m.difficulty] || "⭐";
+
+      document.querySelectorAll(".subview").forEach(el => el.classList.remove("active"));
+      document.getElementById(`subview-${currentSubstate}`).classList.add("active");
+
+      if (currentSubstate === "mystery") {
+        curtainLifted = false;
+        hintVisible = false;
+        clipFinished = false;
+        document.getElementById("velvetCurtain").classList.remove("lifted", "is-playing");
+        document.getElementById("liftedHud").classList.remove("visible");
+        document.getElementById("curtainToggleBtn").textContent = "👁 Lift Curtain (Video Hint)";
+        document.getElementById("curtainStatus").textContent = "Press Play to listen to the movie clip";
+        document.getElementById("textHintCard").textContent = `💡 Hint: ${m.hint}`;
+        document.getElementById("textHintCard").classList.remove("visible");
+        document.getElementById("hintToggleBtn").classList.remove("is-active");
+        updateClipProgressUI(info.start, info);
+        updatePlayBtnLabel();
+        mountOrCueMysteryPlayer(false);
+      } else if (currentSubstate === "reveal") {
+        const posterImg = document.getElementById("revealPosterImg");
+        posterImg.style.display = "block";
+        posterImg.src = `https://i.ytimg.com/vi/${info.activeYtId}/hqdefault.jpg`;
+        posterImg.onerror = () => { posterImg.style.display = "none"; };
+
+        document.getElementById("revealFallbackTitle").textContent = `${m.title} (${m.year})`;
+        document.getElementById("revealYearStamp").textContent = m.year;
+        document.getElementById("revealTagPill").textContent = m.tag;
+        document.getElementById("revealMovieTitle").textContent = `${m.title} (${m.year})`;
+        document.getElementById("revealQuote").textContent = `"${m.quote}"`;
+        document.getElementById("revealHostNote").textContent = m.hostNote;
+
+        const activeRounds = getActiveRoundIndices();
+        const isLastActive = activeRounds[activeRounds.length - 1] === currentRoundIndex;
+        document.getElementById("revealNextBtn").textContent = isLastActive ? "And the Winner Is... →" : "Next Round →";
+      }
+      updateSlideJumpSelect();
+    }
+
+    function revealAnswer() {
+      stopMysteryPlayback();
+      playRevealChime();
+      currentSubstate = "reveal";
+      renderMovieRound();
+    }
+
+    function goToNextRoundOrWinners() {
+      const activeRounds = getActiveRoundIndices();
+      const pos = activeRounds.indexOf(currentRoundIndex);
+      if (pos >= 0 && pos + 1 < activeRounds.length) {
+        enterRound(activeRounds[pos + 1], "mystery");
+      } else {
+        goToSlide("winners");
+      }
+    }
+
+    function skipCurrentRound() {
+      appState.clipConfigs[currentRoundIndex].skipped = true;
+      saveState();
+      renderClipTuner();
+      showToast(`Skipped Round ${currentRoundIndex + 1}`);
+      goToNextRoundOrWinners();
+    }
+
+    function nextStep() {
+      ensureAudioCtx();
+      if (currentSlide === "cover") return goToSlide("rules");
+      if (currentSlide === "rules") return goToSlide("awards-intro");
+      if (currentSlide === "awards-intro") {
+        const activeRounds = getActiveRoundIndices();
+        if (activeRounds.length === 0) return goToSlide("winners");
+        return enterRound(activeRounds[0], "mystery");
+      }
+      if (currentSlide === "movie") {
+        if (currentSubstate === "mystery") return revealAnswer();
+        if (currentSubstate === "reveal") return goToNextRoundOrWinners();
+      }
+      if (currentSlide === "winners") return goToSlide("finale");
+    }
+
+    function prevStep() {
+      if (currentSlide === "finale") return goToSlide("winners");
+      if (currentSlide === "winners") {
+        const activeRounds = getActiveRoundIndices();
+        if (activeRounds.length === 0) return goToSlide("awards-intro");
+        return enterRound(activeRounds[activeRounds.length - 1], "reveal");
+      }
+      if (currentSlide === "movie") {
+        if (currentSubstate === "reveal") {
+          currentSubstate = "mystery";
+          return renderMovieRound();
+        }
+        const activeRounds = getActiveRoundIndices();
+        const pos = activeRounds.indexOf(currentRoundIndex);
+        if (pos > 0) {
+          return enterRound(activeRounds[pos - 1], "reveal");
+        }
+        return goToSlide("awards-intro");
+      }
+      if (currentSlide === "awards-intro") return goToSlide("rules");
+      if (currentSlide === "rules") return goToSlide("cover");
+    }
+
+    function updateSlideJumpSelect() {
+      const sel = document.getElementById("slideJumpSelect");
+      const options = [
+        { val: "cover", label: "01 · Cover" },
+        { val: "rules", label: "02 · How to Play" },
+        { val: "awards-intro", label: "03 · The Award" }
+      ];
+      DEFAULT_MOVIES.forEach((m, idx) => {
+        const skipped = appState.clipConfigs[idx].skipped;
+        options.push({
+          val: `round:${idx}`,
+          label: `Round ${String(m.id).padStart(2, "0")}${skipped ? " (Skipped)" : ""}`
+        });
+      });
+      options.push({ val: "winners", label: "14 · The Winner" });
+      options.push({ val: "finale", label: "15 · Merry Christmas" });
+
+      sel.innerHTML = options.map(o => `<option value="${o.val}">${o.label}</option>`).join("");
+      sel.value = currentSlide === "movie" ? `round:${currentRoundIndex}` : currentSlide;
+    }
+
+    function handleSlideJump(val) {
+      if (val.startsWith("round:")) {
+        const idx = Number(val.split(":")[1]);
+        if (appState.clipConfigs[idx].skipped) {
+          appState.clipConfigs[idx].skipped = false;
+          saveState();
+          renderClipTuner();
+        }
+        enterRound(idx, "mystery");
+      } else {
+        goToSlide(val);
+      }
+    }
+
+    /* ================================================================
+       PARTICIPANTS & SCOREBOARD (THE MOVIE MASTER)
+    ================================================================ */
+    function upsertParticipant(rawName, addPoint, isGuest) {
+      const cleanName = rawName.trim();
+      if (!cleanName) return;
+      const existing = appState.participants.find(p => p.name.toLowerCase() === cleanName.toLowerCase());
+      if (existing) {
+        if (addPoint) {
+          existing.score += 1;
+          playPointDing();
+          showToast(`${existing.name} +1 pt (Total: ${existing.score})`);
+        }
+        if (isGuest) existing.isGuest = true;
+      } else {
+        appState.participants.push({
+          id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          name: cleanName,
+          score: addPoint ? 1 : 0,
+          isGuest: Boolean(isGuest)
+        });
+        if (addPoint) playPointDing();
+        showToast(`Added ${cleanName} (+1 pt)`);
+      }
+      saveState();
+      renderScoreboard();
+      renderWinnersSlide();
+    }
+
+    function addOrUpdateParticipant(addPoint) {
+      const input = document.getElementById("playerNameInput");
+      const guest = document.getElementById("playerGuestCheckbox");
+      const name = input.value.trim();
+      if (!name) return;
+      upsertParticipant(name, addPoint, guest.checked);
+      input.value = "";
+      guest.checked = false;
+      input.focus();
+    }
+
+    function adjustScore(id, delta) {
+      const p = appState.participants.find(x => x.id === id);
+      if (!p) return;
+      p.score = Math.max(0, p.score + delta);
+      if (delta > 0) playPointDing();
+      saveState();
+      renderScoreboard();
+      renderWinnersSlide();
+    }
+
+    function removeParticipant(id) {
+      appState.participants = appState.participants.filter(x => x.id !== id);
+      saveState();
+      renderScoreboard();
+      renderWinnersSlide();
+    }
+
+    function handleResetScoresClick() {
+      const btn = document.getElementById("resetScoresBtn");
+      if (!resetScoresConfirmArmed) {
+        resetScoresConfirmArmed = true;
+        btn.textContent = "⚠️ Click again to confirm clear";
+        setTimeout(() => {
+          resetScoresConfirmArmed = false;
+          btn.textContent = "🗑 Reset All Scores";
+        }, 3000);
+        return;
+      }
+      resetScoresConfirmArmed = false;
+      btn.textContent = "🗑 Reset All Scores";
+      appState.participants = [];
+      appState.whiteboardMasterName = "";
+      saveState();
+      renderScoreboard();
+      renderWinnersSlide();
+      showToast("Scoreboard cleared");
+    }
+
+    function renderScoreboard() {
+      const list = document.getElementById("scoreListContainer");
+      const stats = document.getElementById("scoreStatsBar");
+      const total = appState.participants.length;
+      const guests = appState.participants.filter(p => p.isGuest).length;
+      const topScore = appState.participants.reduce((max, p) => Math.max(max, p.score), 0);
+      stats.innerHTML = `<span>👥 Players: <strong>${total}</strong></span><span>🌟 Guests: <strong>${guests}</strong></span><span>🏆 Top Score: <strong>${topScore} pts</strong></span>`;
+
+      if (total === 0) {
+        list.innerHTML = `<div style="text-align:center; padding:22px; color:var(--ivory-muted); font-size:14px;">No scores logged yet — add names above as people answer correctly, or use a physical whiteboard!</div>`;
+        return;
+      }
+
+      const sorted = [...appState.participants].sort((a, b) => b.score - a.score || (b.isGuest ? 1 : 0) - (a.isGuest ? 1 : 0));
+      list.innerHTML = sorted.map(p => `
+        <div class="score-row">
+          <div class="score-row-left">
+            <span class="score-name">${escapeHtml(p.name)}</span>
+            ${p.isGuest ? `<span class="guest-pill">🌟 Guest</span>` : ""}
+          </div>
+          <div class="score-row-right">
+            <button class="btn btn-subtle btn-sm" onclick="adjustScore('${p.id}', -1)" title="Subtract 1">-1</button>
+            <span class="score-pts">${p.score} pt${p.score === 1 ? "" : "s"}</span>
+            <button class="btn btn-gold btn-sm" onclick="adjustScore('${p.id}', 1)" title="Add 1">+1</button>
+            <button class="btn btn-subtle btn-sm" onclick="removeParticipant('${p.id}')" title="Remove">&times;</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    /* ================================================================
+       AWARDS SLIDE (THE MOVIE MASTER)
+    ================================================================ */
+    function getTopScorers() {
+      const max = appState.participants.reduce((m, p) => Math.max(m, p.score), 0);
+      if (max <= 0) return [];
+      return appState.participants.filter(p => p.score === max);
+    }
+
+    function renderWinnersSlide() {
+      const topScorers = getTopScorers();
+      const masterBox = document.getElementById("masterSpotlightBox");
+      const pillsBox = document.getElementById("topLeaderboardPills");
+      const masterActions = document.getElementById("masterActionsRow");
+
+      if (topScorers.length === 0) {
+        masterBox.classList.remove("locked");
+        masterBox.innerHTML = `
+          <span style="font-size:13px; color:var(--ivory-muted);">Whiteboard Mode (or no points logged yet)</span>
+          <input class="whiteboard-name-input" type="text" value="${escapeHtml(appState.whiteboardMasterName)}"
+            placeholder="Type winner name..." onchange="updateWhiteboardMaster(this.value)" />
+        `;
+        pillsBox.innerHTML = "";
+        masterActions.innerHTML = `<button class="btn btn-ghost btn-sm" onclick="openModal('scoreModal')">🏆 Log Scores</button>`;
+      } else if (topScorers.length === 1) {
+        const w = topScorers[0];
+        masterBox.classList.add("locked");
+        masterBox.innerHTML = `
+          <span class="winner-big-name">${escapeHtml(w.name)}</span>
+          <span class="cinema-pill">${w.score} Point${w.score === 1 ? "" : "s"}${w.isGuest ? " · 🌟 Guest" : ""}</span>
+        `;
+        const topThree = [...appState.participants].filter(p => p.score > 0).sort((a, b) => b.score - a.score).slice(0, 3);
+        pillsBox.innerHTML = topThree.length > 1
+          ? topThree.map((p, i) => `<span class="leader-pill">${i === 0 ? "🥇" : i === 1 ? "🥈" : "🥉"} ${escapeHtml(p.name)} (${p.score})</span>`).join("")
+          : "";
+        masterActions.innerHTML = `
+          <button class="btn btn-gold btn-sm" onclick="launchConfettiBurst()">🎉 Celebrate Master</button>
+          <button class="btn btn-ghost btn-sm" onclick="openModal('scoreModal')">🏆 Edit Scores</button>
+        `;
+      } else {
+        masterBox.classList.remove("locked");
+        masterBox.innerHTML = `
+          <span class="cinema-pill crimson">⚡ Tie Detected (${topScorers[0].score} pts each)</span>
+          <span style="font-size:19px; font-weight:700; color:var(--ivory); margin-top:4px;">${topScorers.map(p => escapeHtml(p.name)).join(" · ")}</span>
+        `;
+        pillsBox.innerHTML = "";
+        masterActions.innerHTML = `<button class="btn btn-crimson" onclick="openTieBreakerModal()">⚡ Launch Tie-Breaker Bonus Clip!</button>`;
+      }
+    }
+
+    function updateWhiteboardMaster(val) {
+      appState.whiteboardMasterName = val.trim();
+      saveState();
+    }
+
+    /* ================================================================
+       TIE-BREAKER MODAL
+    ================================================================ */
+    let tieCurtainLifted = false;
+
+    function openTieBreakerModal() {
+      tieCurtainLifted = false;
+      document.getElementById("tieCurtain").classList.remove("lifted", "is-playing");
+      document.getElementById("tieAnswerRevealBox").style.display = "none";
+      document.getElementById("tieCurtainStatus").textContent = "Fastest correct hand among tied players wins The Movie Master!";
+
+      const tied = getTopScorers();
+      document.getElementById("tiePlayersList").innerHTML = tied.map(p => `
+        <button class="btn btn-gold btn-sm" onclick="awardTieBreakerPoint('${p.id}')">🏆 +1 Crown ${escapeHtml(p.name)}</button>
+      `).join("");
+
+      openModal("tieModal");
+
+      if (window.YT && window.YT.Player) {
+        if (tiePlayer && typeof tiePlayer.cueVideoById === "function") {
+          tiePlayer.cueVideoById({ videoId: TIE_BREAKER_CLIP.youtubeId, startSeconds: TIE_BREAKER_CLIP.start });
+        } else {
+          const vars = { controls: 0, modestbranding: 1, rel: 0, disablekb: 1, playsinline: 1, start: TIE_BREAKER_CLIP.start };
+          const origin = getYtOriginParam();
+          if (origin) vars.origin = origin;
+          tiePlayer = new YT.Player("ytTieHost", {
+            videoId: TIE_BREAKER_CLIP.youtubeId,
+            playerVars: vars
+          });
+        }
+      }
+    }
+
+    function playTieBreakerClip() {
+      ensureAudioCtx();
+      if (!tiePlayer || typeof tiePlayer.seekTo !== "function") return;
+      tiePlayer.seekTo(TIE_BREAKER_CLIP.start, true);
+      tiePlayer.playVideo();
+      document.getElementById("tieCurtain").classList.add("is-playing");
+      document.getElementById("tieCurtainStatus").textContent = "Playing sudden-death tie-breaker clip...";
+      clearInterval(tieMonitorTimer);
+      tieMonitorTimer = setInterval(() => {
+        if (!tiePlayer || typeof tiePlayer.getCurrentTime !== "function") return;
+        if (tiePlayer.getCurrentTime() >= TIE_BREAKER_CLIP.end) {
+          tiePlayer.pauseVideo();
+          clearInterval(tieMonitorTimer);
+          document.getElementById("tieCurtain").classList.remove("is-playing");
+          document.getElementById("tieCurtainStatus").textContent = "Hands Up! Who got it first?";
+        }
+      }, 150);
+    }
+
+    function toggleTieCurtain() {
+      tieCurtainLifted = !tieCurtainLifted;
+      document.getElementById("tieCurtain").classList.toggle("lifted", tieCurtainLifted);
+    }
+
+    function revealTieBreakerAnswer() {
+      playRevealChime();
+      document.getElementById("tieAnswerRevealBox").style.display = "block";
+    }
+
+    function awardTieBreakerPoint(id) {
+      adjustScore(id, 1);
+      closeTieBreakerModal();
+      launchConfettiBurst();
+    }
+
+    function closeTieBreakerModal() {
+      clearInterval(tieMonitorTimer);
+      if (tiePlayer && typeof tiePlayer.pauseVideo === "function") {
+        try { tiePlayer.pauseVideo(); } catch (e) {}
+      }
+      closeModal("tieModal");
+    }
+
+    /* ================================================================
+       CLIP TUNER (T) & HOST SCRIPT (G)
+    ================================================================ */
+    function parseYoutubeId(input) {
+      const trimmed = input.trim();
+      if (/^[A-Za-z0-9_-]{11}$/.test(trimmed)) return trimmed;
+      const m = trimmed.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : trimmed;
+    }
+
+    function renderClipTuner() {
+      const container = document.getElementById("tunerListContainer");
+      container.innerHTML = DEFAULT_MOVIES.map((m, idx) => {
+        const cfg = appState.clipConfigs[idx];
+        const hasLocal = Boolean(localVideoUrls[m.id]);
+        const activeStart = cfg.sourceMode === "backup" ? cfg.backupStart : cfg.start;
+        const activeEnd = cfg.sourceMode === "backup" ? cfg.backupEnd : cfg.end;
+        return `
+          <div class="tuner-row ${cfg.skipped ? "is-skipped" : ""}">
+            <div class="tuner-movie-meta">
+              <div class="tuner-movie-title">R${String(m.id).padStart(2, "0")} · ${escapeHtml(m.title)} (${m.year})</div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <span class="tuner-badge ${m.timingVerified ? "verified" : "check"}">
+                  ${m.timingVerified ? "🟢 Exact timing verified" : "🟡 Full scene — spot-check"}
+                </span>
+                ${hasLocal ? `<span class="tuner-badge verified">📁 Local MP4 ready</span>` : ""}
+              </div>
+            </div>
+            <div class="tuner-controls">
+              <select class="dock-select" onchange="updateTunerSource(${idx}, this.value)">
+                <option value="primary" ${cfg.sourceMode === "primary" ? "selected" : ""}>Primary YT</option>
+                ${m.backupYoutubeId ? `<option value="backup" ${cfg.sourceMode === "backup" ? "selected" : ""}>Backup YT</option>` : ""}
+                ${hasLocal ? `<option value="local" ${cfg.sourceMode === "local" ? "selected" : ""}>Local MP4</option>` : ""}
+              </select>
+              <input class="text-input" style="width:128px; padding:6px 8px; font-family:var(--font-mono); font-size:12px;"
+                value="${escapeHtml(cfg.sourceMode === "backup" ? m.backupYoutubeId : cfg.customYoutubeId)}"
+                ${cfg.sourceMode === "backup" ? "disabled" : ""}
+                title="YouTube Video ID or URL"
+                onchange="updateTunerYtId(${idx}, this.value)" />
+              <label style="font-size:12px; color:var(--ivory-muted);">S:
+                <input class="num-input" style="width:58px; padding:5px;" type="number" min="0" value="${activeStart}"
+                  onchange="updateTunerTiming(${idx}, 'start', this.value)" />
+              </label>
+              <label style="font-size:12px; color:var(--ivory-muted);">E:
+                <input class="num-input" style="width:58px; padding:5px;" type="number" min="1" value="${activeEnd}"
+                  onchange="updateTunerTiming(${idx}, 'end', this.value)" />
+              </label>
+            </div>
+            <div class="tuner-actions">
+              <button class="btn btn-gold btn-sm" onclick="testTunerRound(${idx})">▶ Test</button>
+              <button class="btn btn-ghost btn-sm" onclick="triggerLocalMp4ForRound(${m.id})">📁 MP4</button>
+              <button class="btn btn-subtle btn-sm" onclick="toggleTunerSkip(${idx})">${cfg.skipped ? "Enable" : "Skip"}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateTunerSource(idx, mode) {
+      appState.clipConfigs[idx].sourceMode = mode;
+      saveState();
+      renderClipTuner();
+    }
+
+    function updateTunerYtId(idx, val) {
+      const id = parseYoutubeId(val);
+      if (id) {
+        appState.clipConfigs[idx].customYoutubeId = id;
+        saveState();
+        renderClipTuner();
+      }
+    }
+
+    function updateTunerTiming(idx, field, val) {
+      const cfg = appState.clipConfigs[idx];
+      const num = Math.max(0, Number(val) || 0);
+      if (cfg.sourceMode === "backup") {
+        if (field === "start") cfg.backupStart = num;
+        else cfg.backupEnd = Math.max(cfg.backupStart + 1, num);
+      } else {
+        if (field === "start") cfg.start = num;
+        else cfg.end = Math.max(cfg.start + 1, num);
+      }
+      saveState();
+      renderClipTuner();
+    }
+
+    function toggleTunerSkip(idx) {
+      appState.clipConfigs[idx].skipped = !appState.clipConfigs[idx].skipped;
+      saveState();
+      renderClipTuner();
+      updateSlideJumpSelect();
+    }
+
+    function testTunerRound(idx) {
+      if (appState.clipConfigs[idx].skipped) {
+        appState.clipConfigs[idx].skipped = false;
+        saveState();
+      }
+      closeModal("tunerModal");
+      enterRound(idx, "mystery");
+      setTimeout(() => replayClip(), 250);
+    }
+
+    function handleResetTunerClick() {
+      const btn = document.getElementById("resetTunerBtn");
+      if (!resetTunerConfirmArmed) {
+        resetTunerConfirmArmed = true;
+        btn.textContent = "⚠️ Click again to reset clips";
+        setTimeout(() => {
+          resetTunerConfirmArmed = false;
+          btn.textContent = "↺ Reset Clips to Defaults";
+        }, 3000);
+        return;
+      }
+      resetTunerConfirmArmed = false;
+      btn.textContent = "↺ Reset Clips to Defaults";
+      appState.clipConfigs = buildDefaultClipOverrides();
+      saveState();
+      renderClipTuner();
+      updateSlideJumpSelect();
+      showToast("Clips reset to verified defaults");
+    }
+
+    function renderScriptCue() {
+      const box = document.getElementById("scriptCurrentCueBox");
+      if (currentSlide === "movie") {
+        const m = DEFAULT_MOVIES[currentRoundIndex];
+        box.innerHTML = `
+          <div style="font-size:12px; color:var(--gold); text-transform:uppercase; font-weight:700;">Current Round Cue · Round ${String(m.id).padStart(2, "0")}</div>
+          <div style="font-size:16px; font-weight:700; color:var(--ivory); margin:4px 0;">${escapeHtml(m.title)} (${m.year}) — ${escapeHtml(m.tag)}</div>
+          <div style="font-size:13px; color:var(--ivory-muted);">Quote: <em>"${escapeHtml(m.quote)}"</em><br/>Note: ${escapeHtml(m.hostNote)}</div>
+        `;
+      } else {
+        box.innerHTML = `<div style="font-size:13px; color:var(--ivory-muted);">Tip: Keep your eye on the audience &amp; invite Guests / quiet members first!</div>`;
+      }
+    }
+
+    /* ================================================================
+       MODALS, DOCK TOGGLES & KEYBOARD SHORTCUTS
+    ================================================================ */
+    function openModal(id) {
+      if (id === "scoreModal") renderScoreboard();
+      if (id === "tunerModal") renderClipTuner();
+      if (id === "scriptModal") renderScriptCue();
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function closeAllModals() {
+      if (document.getElementById("unmaskedModal").classList.contains("open")) closeUnmaskedTheatre();
+      if (document.getElementById("tieModal").classList.contains("open")) closeTieBreakerModal();
+      ["scoreModal", "scriptModal", "tunerModal"].forEach(closeModal);
+    }
+
+    function backdropClose(ev, id) {
+      if (ev.target.id === id) {
+        if (id === "unmaskedModal") closeUnmaskedTheatre();
+        else if (id === "tieModal") closeTieBreakerModal();
+        else closeModal(id);
+      }
+    }
+
+    function toggleModal(id) {
+      const el = document.getElementById(id);
+      if (el.classList.contains("open")) closeModal(id);
+      else {
+        closeAllModals();
+        openModal(id);
+      }
+    }
+
+    function toggleSnow() {
+      appState.snowEnabled = !appState.snowEnabled;
+      saveState();
+      updateDockToggles();
+    }
+
+    function toggleSound() {
+      appState.soundEnabled = !appState.soundEnabled;
+      saveState();
+      updateDockToggles();
+      showToast(appState.soundEnabled ? "Sound Effects: ON" : "Sound Effects: Muted");
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function toggleHostDock() {
+      hostDockPinned = !hostDockPinned;
+      document.body.classList.toggle("dock-pinned", hostDockPinned);
+      updateDockToggles();
+    }
+
+    function updateDockToggles() {
+      const snowBtn = document.getElementById("dockSnowBtn");
+      snowBtn.classList.toggle("active", appState.snowEnabled);
+      snowBtn.textContent = appState.snowEnabled ? "❄️ Snow" : "❄️ Off";
+      const soundBtn = document.getElementById("dockSoundBtn");
+      soundBtn.classList.toggle("active", appState.soundEnabled);
+      soundBtn.textContent = appState.soundEnabled ? "🔊 Sound" : "🔇 Muted";
+      const pinBtn = document.getElementById("dockPinBtn");
+      if (pinBtn) {
+        pinBtn.classList.toggle("active", hostDockPinned);
+        pinBtn.textContent = hostDockPinned ? "📌 Pinned" : "📌 Dock";
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("visible"), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") {
+        if (document.activeElement && typeof document.activeElement.blur === "function") {
+          document.activeElement.blur();
+        }
+        closeAllModals();
+        return;
+      }
+
+      const tag = (ev.target && ev.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+      const anyModalOpen = Array.from(document.querySelectorAll(".overlay-backdrop")).some(m => m.classList.contains("open"));
+
+      if (ev.key === "p" || ev.key === "P") { ev.preventDefault(); toggleModal("scoreModal"); return; }
+      if (ev.key === "g" || ev.key === "G") { ev.preventDefault(); toggleModal("scriptModal"); return; }
+      if (ev.key === "t" || ev.key === "T") { ev.preventDefault(); toggleModal("tunerModal"); return; }
+      if (ev.key === "h" || ev.key === "H") { ev.preventDefault(); toggleHostDock(); return; }
+      if (ev.key === "s" || ev.key === "S") { ev.preventDefault(); toggleSnow(); return; }
+      if (ev.key === "m" || ev.key === "M") { ev.preventDefault(); toggleSound(); return; }
+      if (ev.key === "f" || ev.key === "F") { ev.preventDefault(); toggleFullscreen(); return; }
+
+      if (anyModalOpen) return;
+
+      if (ev.key === "ArrowRight" || ev.key === " " || ev.key === "PageDown") {
+        ev.preventDefault();
+        nextStep();
+      } else if (ev.key === "ArrowLeft" || ev.key === "PageUp") {
+        ev.preventDefault();
+        prevStep();
+      } else if (currentSlide === "movie" && currentSubstate === "mystery") {
+        if (ev.key === "Enter" || ev.key === "k" || ev.key === "K") {
+          ev.preventDefault();
+          togglePlayClip();
+        } else if (ev.key === "v" || ev.key === "V") {
+          ev.preventDefault();
+          toggleCurtain();
+        } else if (ev.key === "c" || ev.key === "C") {
+          ev.preventDefault();
+          toggleTextHint();
+        } else if (ev.key === "r" || ev.key === "R") {
+          ev.preventDefault();
+          revealAnswer();
+        }
+      }
+    });
+
+    /* ================================================================
+       INIT
+    ================================================================ */
+    document.getElementById("startShowBtn").addEventListener("click", () => {
+      ensureAudioCtx();
+      nextStep();
+    });
+
+    document.getElementById("dismissProtocolBtn").addEventListener("click", () => {
+      document.getElementById("protocolBanner").classList.remove("visible");
+    });
+
+    window.addEventListener("resize", resizeCanvases);
+
+    loadState();
+    initSnow();
+    animateSnow();
+    updateDockToggles();
+    updateSlideJumpSelect();
+    renderScoreboard();
+    loadYouTubeIframeApi();
+
+    if (window.location.protocol === "file:") {
+      document.getElementById("protocolBanner").classList.add("visible");
+    }
+  </script>
+</body>
+</html>
