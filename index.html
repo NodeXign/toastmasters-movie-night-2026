@@ -331,6 +331,45 @@
       gap: 14px;
       margin-top: 6px;
     }
+    .cover-order-switch {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--gold-border);
+    }
+    .cover-order-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ivory-muted);
+      padding: 0 6px 0 8px;
+    }
+    .cover-order-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ivory-muted);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .cover-order-btn:hover {
+      color: var(--gold-bright);
+      background: rgba(229, 193, 123, 0.10);
+    }
+    .cover-order-btn.active {
+      background: linear-gradient(135deg, #F4DA9C 0%, #D9AE5B 100%);
+      color: #161108;
+      box-shadow: 0 4px 14px rgba(229, 193, 123, 0.28);
+    }
     .cover-prep-links {
       display: flex;
       gap: 12px;
@@ -1190,6 +1229,23 @@
     .script-body p:last-child { margin-bottom: 0; }
 
     /* Clip Tuner rows */
+    .tuner-sort-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(229, 193, 123, 0.20);
+    }
+    .tuner-sort-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
     .tuner-list {
       display: flex;
       flex-direction: column;
@@ -1197,7 +1253,7 @@
     }
     .tuner-row {
       display: grid;
-      grid-template-columns: 1.3fr 1fr auto;
+      grid-template-columns: 1.25fr 1.15fr auto;
       gap: 12px;
       align-items: center;
       background: rgba(255, 255, 255, 0.04);
@@ -1207,9 +1263,18 @@
     }
     .tuner-row.is-skipped { opacity: 0.5; }
     .tuner-movie-meta { display: flex; flex-direction: column; gap: 4px; }
-    .tuner-movie-title { font-weight: 700; color: var(--gold-bright); font-size: 14px; }
+    .tuner-movie-title { font-weight: 700; color: var(--gold-bright); font-size: 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tuner-slot-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(229, 193, 123, 0.18);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-bright);
+    }
     .tuner-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .tuner-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+    .tuner-actions { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; align-items: center; }
     .tuner-badge {
       font-size: 11px;
       padding: 2px 7px;
@@ -1307,6 +1372,11 @@
         </p>
         <div class="cover-actions">
           <button id="startShowBtn" class="btn btn-gold btn-lg">Start the Show →</button>
+        </div>
+        <div class="cover-order-switch" role="group" aria-label="Round Difficulty Order">
+          <span class="cover-order-label">Order:</span>
+          <button id="coverOrderEasyHardBtn" class="cover-order-btn active" onclick="applyOrderMode('easy-hard')">📈 Easy → Hard (5+5)</button>
+          <button id="coverOrderShowArcBtn" class="cover-order-btn" onclick="applyOrderMode('show-arc')">🎬 Show Arc (Xmas Finale)</button>
         </div>
         <div class="cover-prep-links">
           <button class="btn btn-subtle" onclick="openModal('scriptModal')">🎤 Opening Script (G)</button>
@@ -1432,8 +1502,9 @@
           </div>
 
           <div class="playback-bar">
-            <button id="playClipBtn" class="btn btn-gold" onclick="togglePlayClip()">▶ Play Clip (15s)</button>
+            <button id="playClipBtn" class="btn btn-gold" onclick="togglePlayClip()">▶ Play Clip (13s)</button>
             <button class="btn btn-ghost" onclick="replayClip()">↺ Replay</button>
+            <button id="extendClipBtn" class="btn btn-ghost" onclick="extendClipAudio(10)" title="Keep playing 10 more seconds">⏩ +10s More</button>
             <button id="curtainToggleBtn" class="btn btn-crimson" onclick="toggleCurtain()">👁 Lift Curtain (Video Hint)</button>
             <button id="hintToggleBtn" class="btn btn-ghost" onclick="toggleTextHint()">💡 Text Hint</button>
             <button class="btn btn-gold" onclick="revealAnswer()">✨ Reveal Answer →</button>
@@ -1580,8 +1651,16 @@
         <button class="btn btn-subtle btn-sm" onclick="closeModal('tunerModal')">Esc ✕</button>
       </div>
       <p style="margin:0; font-size:13px; color:var(--ivory-muted);">
-        All 10 clips are YouTube-embeddable &amp; SG-verified. Clips marked <strong>Spot-check</strong> are full scenes — preview &amp; tweak <code>Start / End (s)</code> or load a local MP4 before the meeting.
+        Sort rounds by difficulty, adjust per-movie stars, tweak <code>Start / End (s)</code>, or load local MP4 files before the meeting.
       </p>
+      <div id="tunerSortBar" class="tuner-sort-bar">
+        <div class="tuner-sort-btns">
+          <button id="tunerSortEasyBtn" class="btn btn-gold btn-sm" onclick="applyOrderMode('easy-hard')">📈 Sort Easy → Hard</button>
+          <button id="tunerSortHardBtn" class="btn btn-ghost btn-sm" onclick="applyOrderMode('hard-easy')">📉 Sort Hard → Easy</button>
+          <button id="tunerSortArcBtn" class="btn btn-ghost btn-sm" onclick="applyOrderMode('show-arc')">🎬 Show Arc</button>
+        </div>
+        <span id="tunerCountPill" style="font-size:12px; color:var(--gold); font-weight:600;"></span>
+      </div>
       <div id="tunerListContainer" class="tuner-list"></div>
       <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid rgba(255,255,255,0.08);">
         <button id="resetTunerBtn" class="btn btn-subtle btn-sm" onclick="handleResetTunerClick()">↺ Reset Clips to Defaults</button>
@@ -1659,16 +1738,16 @@
         year: 1992,
         tag: "🎄 Christmas Warm-Up",
         difficulty: 1,
-        youtubeId: "LDsVVBnBurw",
-        start: 0,
-        end: 7,
+        youtubeId: "SV7VXI-olJ8",
+        start: 22,
+        end: 35,
         backupYoutubeId: "o2hns-iWFPg",
         backupStart: 85,
         backupEnd: 100,
         timingVerified: true,
         quote: "Excuse me, where's the lobby? — Down the hall and to the left.",
         hint: "1992 Christmas Comedy · Lost in New York City, checking into the famous Plaza Hotel.",
-        hostNote: "Exact 7-second clip (00:26:43). Easy holiday warm-up!"
+        hostNote: "Plaza Hotel lobby scene (22s–35s, 13s with Christmas score). Click '+10s More' anytime for extra audio!"
       },
       {
         id: 2,
@@ -1794,7 +1873,7 @@
         title: "Dead Poets Society",
         year: 1989,
         tag: "🎤 Toastmasters Spirit",
-        difficulty: 1,
+        difficulty: 2,
         youtubeId: "TCfZ0WXeQXs",
         start: 161,
         end: 176,
@@ -1833,7 +1912,9 @@
       end: 100
     };
 
-    const STORAGE_KEY = "tm_movie_night_2026_state_v3";
+    const STORAGE_KEY = "tm_movie_night_2026_state_v4";
+    const EASY_HARD_BASE = [0, 1, 2, 3, 9, 8, 4, 5, 7, 6];
+    const SHOW_ARC_BASE = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
     /* ================================================================
        STATE & PERSISTENCE
@@ -1841,6 +1922,7 @@
     function buildDefaultClipOverrides() {
       return DEFAULT_MOVIES.map(m => ({
         id: m.id,
+        difficulty: m.difficulty,
         skipped: false,
         sourceMode: "primary", // "primary" | "backup" | "local"
         customYoutubeId: m.youtubeId,
@@ -1854,6 +1936,8 @@
     let appState = {
       snowEnabled: true,
       soundEnabled: true,
+      orderMode: "easy-hard", // "easy-hard" | "hard-easy" | "show-arc" | "custom"
+      roundOrder: [...EASY_HARD_BASE],
       participants: [], // { id, name, score, isGuest }
       whiteboardMasterName: "",
       clipConfigs: buildDefaultClipOverrides()
@@ -1868,10 +1952,18 @@
     let hintVisible = false;
     let clipIsPlaying = false;
     let clipFinished = false;
+    let extraClipSeconds = 0;
     let hostDockPinned = false;
     let pendingLocalRoundId = null;
     let resetScoresConfirmArmed = false;
     let resetTunerConfirmArmed = false;
+
+    function normalizeRoundOrder(arr) {
+      if (!Array.isArray(arr) || arr.length !== DEFAULT_MOVIES.length) return [...EASY_HARD_BASE];
+      const valid = arr.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n < DEFAULT_MOVIES.length);
+      const unique = [...new Set(valid)];
+      return unique.length === DEFAULT_MOVIES.length ? unique : [...EASY_HARD_BASE];
+    }
 
     function loadState() {
       try {
@@ -1881,13 +1973,19 @@
         if (parsed && typeof parsed === "object") {
           if (typeof parsed.snowEnabled === "boolean") appState.snowEnabled = parsed.snowEnabled;
           if (typeof parsed.soundEnabled === "boolean") appState.soundEnabled = parsed.soundEnabled;
+          if (["easy-hard", "hard-easy", "show-arc", "custom"].includes(parsed.orderMode)) {
+            appState.orderMode = parsed.orderMode;
+          }
+          appState.roundOrder = normalizeRoundOrder(parsed.roundOrder);
           if (Array.isArray(parsed.participants)) appState.participants = parsed.participants;
           if (typeof parsed.whiteboardMasterName === "string") appState.whiteboardMasterName = parsed.whiteboardMasterName;
           if (Array.isArray(parsed.clipConfigs)) {
             appState.clipConfigs = DEFAULT_MOVIES.map(m => {
               const saved = parsed.clipConfigs.find(c => c.id === m.id);
+              const diff = saved && [1, 2, 3].includes(Number(saved.difficulty)) ? Number(saved.difficulty) : m.difficulty;
               return saved ? {
                 id: m.id,
+                difficulty: diff,
                 skipped: Boolean(saved.skipped),
                 sourceMode: saved.sourceMode === "backup" && m.backupYoutubeId ? "backup" : "primary",
                 customYoutubeId: typeof saved.customYoutubeId === "string" && saved.customYoutubeId.trim() ? saved.customYoutubeId.trim() : m.youtubeId,
@@ -1896,7 +1994,7 @@
                 backupStart: Number.isFinite(Number(saved.backupStart)) ? Math.max(0, Number(saved.backupStart)) : m.backupStart,
                 backupEnd: Number.isFinite(Number(saved.backupEnd)) ? Math.max(1, Number(saved.backupEnd)) : m.backupEnd
               } : {
-                id: m.id, skipped: false, sourceMode: "primary",
+                id: m.id, difficulty: m.difficulty, skipped: false, sourceMode: "primary",
                 customYoutubeId: m.youtubeId, start: m.start, end: m.end,
                 backupStart: m.backupStart, backupEnd: m.backupEnd
               };
@@ -2259,54 +2357,76 @@
       });
     }
 
-    function startLocalPlayback(info) {
+    function getEffectiveEnd(info) {
+      return info.end + extraClipSeconds;
+    }
+
+    function startLocalPlayback(info, activeEndSec = getEffectiveEnd(info)) {
       const localVid = document.getElementById("localMysteryVideo");
       clipFinished = false;
       clipIsPlaying = true;
       document.getElementById("velvetCurtain").classList.add("is-playing");
       document.getElementById("curtainStatus").textContent = "Playing movie clip... listen closely!";
       updatePlayBtnLabel();
-      if (localVid.currentTime < info.start || localVid.currentTime >= info.end) {
+      if (localVid.currentTime < info.start || localVid.currentTime >= activeEndSec) {
         localVid.currentTime = info.start;
       }
       localVid.play().catch(() => {});
+      const seekGuardUntil = Date.now() + 900;
+      let hasEnteredWindow = false;
       clearInterval(playbackMonitorTimer);
       playbackMonitorTimer = setInterval(() => {
         const cur = localVid.currentTime || info.start;
-        updateClipProgressUI(cur, info);
-        if (cur >= info.end) {
-          finishClipAtEnd(info);
+        if (cur >= info.start - 1.5 && cur < activeEndSec - 0.3) {
+          hasEnteredWindow = true;
+        }
+        updateClipProgressUI(cur, info, activeEndSec);
+        if (localVid.ended) {
+          finishClipAtEnd(info, activeEndSec, true);
+        } else if (cur >= activeEndSec && (hasEnteredWindow || Date.now() > seekGuardUntil)) {
+          finishClipAtEnd(info, activeEndSec, false);
         }
       }, 120);
     }
 
-    function startYtPlaybackMonitor(info) {
+    function startYtPlaybackMonitor(info, activeEndSec = getEffectiveEnd(info)) {
       clipFinished = false;
       clipIsPlaying = true;
       document.getElementById("velvetCurtain").classList.add("is-playing");
       document.getElementById("curtainStatus").textContent = "Playing movie clip... listen closely!";
       updatePlayBtnLabel();
+      const seekGuardUntil = Date.now() + 900;
+      let hasEnteredWindow = false;
       clearInterval(playbackMonitorTimer);
       playbackMonitorTimer = setInterval(() => {
         if (!mysteryPlayer || !mysteryPlayerReady || typeof mysteryPlayer.getCurrentTime !== "function") return;
         const st = mysteryPlayer.getPlayerState();
-        const cur = mysteryPlayer.getCurrentTime();
         if (st === YT.PlayerState.PLAYING) {
-          updateClipProgressUI(cur, info);
-          if (cur >= info.end) {
-            finishClipAtEnd(info);
+          if (typeof mysteryPlayer.getVideoData === "function") {
+            const vd = mysteryPlayer.getVideoData();
+            if (vd && vd.video_id && vd.video_id !== info.activeYtId) return;
+          }
+          const cur = mysteryPlayer.getCurrentTime();
+          if (cur >= info.start - 1.5 && cur < activeEndSec - 0.3) {
+            hasEnteredWindow = true;
+          }
+          updateClipProgressUI(cur, info, activeEndSec);
+          if (cur >= activeEndSec && (hasEnteredWindow || Date.now() > seekGuardUntil)) {
+            finishClipAtEnd(info, activeEndSec, false);
           }
         } else if (st === YT.PlayerState.ENDED) {
-          finishClipAtEnd(info);
+          finishClipAtEnd(info, activeEndSec, true);
         }
       }, 150);
     }
 
-    function finishClipAtEnd(info) {
+    function finishClipAtEnd(info, activeEndSec = getEffectiveEnd(info), hitSourceEnd = false) {
       stopMysteryPlayback();
       clipFinished = true;
-      updateClipProgressUI(info.end, info);
-      document.getElementById("curtainStatus").textContent = "Hands Up! 🙋 Who knows this movie?";
+      updateClipProgressUI(activeEndSec, info, activeEndSec);
+      document.getElementById("curtainStatus").textContent = hitSourceEnd
+        ? "End of video clip — ready for guesses!"
+        : "Hands Up! 🙋 Who knows this movie?";
       updatePlayBtnLabel();
     }
 
@@ -2317,24 +2437,26 @@
       return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
     }
 
-    function updateClipProgressUI(currentTime, info) {
-      const elapsed = Math.max(0, Math.min(info.duration, currentTime - info.start));
-      const pct = Math.max(0, Math.min(100, (elapsed / info.duration) * 100));
+    function updateClipProgressUI(currentTime, info, activeEndSec = getEffectiveEnd(info)) {
+      const activeDuration = Math.max(1, activeEndSec - info.start);
+      const elapsed = Math.max(0, Math.min(activeDuration, currentTime - info.start));
+      const pct = Math.max(0, Math.min(100, (elapsed / activeDuration) * 100));
       document.getElementById("clipProgressFill").style.width = `${pct}%`;
       document.getElementById("clipElapsedLabel").textContent = formatSec(elapsed);
-      document.getElementById("clipDurationLabel").textContent = formatSec(info.duration);
-      document.getElementById("liftedTimerText").textContent = `${formatSec(elapsed)} / ${formatSec(info.duration)}`;
+      document.getElementById("clipDurationLabel").textContent = formatSec(activeDuration);
+      document.getElementById("liftedTimerText").textContent = `${formatSec(elapsed)} / ${formatSec(activeDuration)}`;
     }
 
     function updatePlayBtnLabel() {
       const info = getRoundConfig(currentRoundIndex);
+      const activeDuration = Math.max(1, getEffectiveEnd(info) - info.start);
       const btn = document.getElementById("playClipBtn");
       if (clipIsPlaying) {
         btn.textContent = "⏸ Pause Clip";
       } else if (clipFinished) {
-        btn.textContent = `▶ Replay (${info.duration}s)`;
+        btn.textContent = `▶ Replay (${activeDuration}s)`;
       } else {
-        btn.textContent = `▶ Play Clip (${info.duration}s)`;
+        btn.textContent = `▶ Play Clip (${activeDuration}s)`;
       }
     }
 
@@ -2346,18 +2468,22 @@
         document.getElementById("curtainStatus").textContent = "Paused — ready for guesses or resume!";
         return;
       }
+      if (clipFinished) {
+        replayClip();
+        return;
+      }
+      const activeEnd = getEffectiveEnd(info);
       if (info.useLocal) {
-        if (clipFinished) document.getElementById("localMysteryVideo").currentTime = info.start;
-        startLocalPlayback(info);
+        startLocalPlayback(info, activeEnd);
         return;
       }
       if (mysteryPlayer && mysteryPlayerReady && mysteryLoadedVid === info.activeYtId) {
         const cur = mysteryPlayer.getCurrentTime ? mysteryPlayer.getCurrentTime() : info.start;
-        if (clipFinished || cur < info.start || cur >= info.end) {
+        if (cur < info.start || cur >= activeEnd) {
           mysteryPlayer.seekTo(info.start, true);
         }
         mysteryPlayer.playVideo();
-        startYtPlaybackMonitor(info);
+        startYtPlaybackMonitor(info, activeEnd);
       } else {
         mountOrCueMysteryPlayer(true);
       }
@@ -2365,18 +2491,69 @@
 
     function replayClip() {
       ensureAudioCtx();
+      extraClipSeconds = 0;
       const info = getRoundConfig(currentRoundIndex);
+      const activeEnd = getEffectiveEnd(info);
       clipFinished = false;
-      updateClipProgressUI(info.start, info);
+      updateClipProgressUI(info.start, info, activeEnd);
       if (info.useLocal) {
         document.getElementById("localMysteryVideo").currentTime = info.start;
-        startLocalPlayback(info);
+        startLocalPlayback(info, activeEnd);
         return;
       }
       if (mysteryPlayer && mysteryPlayerReady && mysteryLoadedVid === info.activeYtId) {
         mysteryPlayer.seekTo(info.start, true);
         mysteryPlayer.playVideo();
-        startYtPlaybackMonitor(info);
+        startYtPlaybackMonitor(info, activeEnd);
+      } else {
+        mountOrCueMysteryPlayer(true);
+      }
+    }
+
+    function extendClipAudio(addSec) {
+      ensureAudioCtx();
+      const info = getRoundConfig(currentRoundIndex);
+      if (!clipIsPlaying && !clipFinished) {
+        extraClipSeconds += addSec;
+        const activeEnd = getEffectiveEnd(info);
+        updateClipProgressUI(info.start, info, activeEnd);
+        updatePlayBtnLabel();
+        togglePlayClip();
+        return;
+      }
+
+      const localVid = document.getElementById("localMysteryVideo");
+      const maxDur = info.useLocal
+        ? (Number.isFinite(localVid.duration) ? localVid.duration : 0)
+        : (mysteryPlayer && mysteryPlayerReady && typeof mysteryPlayer.getDuration === "function" ? mysteryPlayer.getDuration() : 0);
+      const cur = info.useLocal
+        ? localVid.currentTime
+        : (mysteryPlayer && mysteryPlayerReady && typeof mysteryPlayer.getCurrentTime === "function" ? mysteryPlayer.getCurrentTime() : info.end);
+
+      if (maxDur > 0 && cur >= maxDur - 0.8) {
+        showToast("Reached end of source video");
+        return;
+      }
+
+      extraClipSeconds += addSec;
+      let activeEnd = getEffectiveEnd(info);
+      if (maxDur > 0 && activeEnd > maxDur) {
+        activeEnd = maxDur;
+        extraClipSeconds = Math.max(0, Math.ceil(activeEnd - info.end));
+      }
+
+      clipFinished = false;
+      updateClipProgressUI(cur, info, activeEnd);
+
+      if (info.useLocal) {
+        startLocalPlayback(info, activeEnd);
+        showToast(`Extended clip (+${addSec}s)`);
+        return;
+      }
+      if (mysteryPlayer && mysteryPlayerReady && mysteryLoadedVid === info.activeYtId) {
+        mysteryPlayer.playVideo();
+        startYtPlaybackMonitor(info, activeEnd);
+        showToast(`Extended clip (+${addSec}s)`);
       } else {
         mountOrCueMysteryPlayer(true);
       }
@@ -2407,6 +2584,7 @@
     }
 
     function useBackupClipForCurrentRound() {
+      extraClipSeconds = 0;
       const cfg = appState.clipConfigs[currentRoundIndex];
       cfg.sourceMode = "backup";
       saveState();
@@ -2517,9 +2695,7 @@
        SLIDE NAVIGATION & ROUND RENDERING
     ================================================================ */
     function getActiveRoundIndices() {
-      return appState.clipConfigs
-        .map((c, idx) => (!c.skipped ? idx : -1))
-        .filter(idx => idx !== -1);
+      return appState.roundOrder.filter(idx => !appState.clipConfigs[idx].skipped);
     }
 
     function setActiveSlideElement(slideId) {
@@ -2538,6 +2714,7 @@
 
     function enterRound(index, substate = "mystery") {
       stopMysteryPlayback();
+      extraClipSeconds = 0;
       currentRoundIndex = index;
       currentSubstate = substate;
       setActiveSlideElement("movie");
@@ -2547,11 +2724,15 @@
     function renderMovieRound() {
       const info = getRoundConfig(currentRoundIndex);
       const m = info.movie;
+      const activeRounds = getActiveRoundIndices();
+      const activePos = activeRounds.indexOf(currentRoundIndex);
+      const displayRoundNum = (activePos >= 0 ? activePos : 0) + 1;
+      const displayTotal = Math.max(1, activeRounds.length);
 
-      document.getElementById("roundNumberBadge").textContent = `ROUND ${String(m.id).padStart(2, "0")} / 10`;
+      document.getElementById("roundNumberBadge").textContent = `ROUND ${String(displayRoundNum).padStart(2, "0")} / ${displayTotal}`;
       document.getElementById("roundTagPill").textContent = m.tag;
       const diffLabels = { 1: "⭐ Easy", 2: "⭐⭐ Medium", 3: "⭐⭐⭐ Hard" };
-      document.getElementById("roundDifficultyPill").textContent = diffLabels[m.difficulty] || "⭐";
+      document.getElementById("roundDifficultyPill").textContent = diffLabels[info.cfg.difficulty] || "⭐";
 
       document.querySelectorAll(".subview").forEach(el => el.classList.remove("active"));
       document.getElementById(`subview-${currentSubstate}`).classList.add("active");
@@ -2567,7 +2748,7 @@
         document.getElementById("textHintCard").textContent = `💡 Hint: ${m.hint}`;
         document.getElementById("textHintCard").classList.remove("visible");
         document.getElementById("hintToggleBtn").classList.remove("is-active");
-        updateClipProgressUI(info.start, info);
+        updateClipProgressUI(info.start, info, getEffectiveEnd(info));
         updatePlayBtnLabel();
         mountOrCueMysteryPlayer(false);
       } else if (currentSubstate === "reveal") {
@@ -2583,7 +2764,6 @@
         document.getElementById("revealQuote").textContent = `"${m.quote}"`;
         document.getElementById("revealHostNote").textContent = m.hostNote;
 
-        const activeRounds = getActiveRoundIndices();
         const isLastActive = activeRounds[activeRounds.length - 1] === currentRoundIndex;
         document.getElementById("revealNextBtn").textContent = isLastActive ? "And the Winner Is... →" : "Next Round →";
       }
@@ -2608,11 +2788,21 @@
     }
 
     function skipCurrentRound() {
+      const activeRounds = getActiveRoundIndices();
+      const pos = activeRounds.indexOf(currentRoundIndex);
       appState.clipConfigs[currentRoundIndex].skipped = true;
       saveState();
       renderClipTuner();
-      showToast(`Skipped Round ${currentRoundIndex + 1}`);
-      goToNextRoundOrWinners();
+      showToast(`Skipped Round ${pos >= 0 ? pos + 1 : currentRoundIndex + 1}`);
+      const remaining = getActiveRoundIndices();
+      if (remaining.length === 0) {
+        goToSlide("winners");
+      } else {
+        const nextIdx = appState.roundOrder.slice(appState.roundOrder.indexOf(currentRoundIndex) + 1)
+          .find(idx => !appState.clipConfigs[idx].skipped);
+        if (nextIdx !== undefined) enterRound(nextIdx, "mystery");
+        else goToSlide("winners");
+      }
     }
 
     function nextStep() {
@@ -2661,11 +2851,12 @@
         { val: "rules", label: "02 · How to Play" },
         { val: "awards-intro", label: "03 · The Award" }
       ];
-      DEFAULT_MOVIES.forEach((m, idx) => {
-        const skipped = appState.clipConfigs[idx].skipped;
+      appState.roundOrder.forEach((idx, pos) => {
+        const cfg = appState.clipConfigs[idx];
+        const stars = "⭐".repeat(cfg.difficulty || 1);
         options.push({
           val: `round:${idx}`,
-          label: `Round ${String(m.id).padStart(2, "0")}${skipped ? " (Skipped)" : ""}`
+          label: `Round ${String(pos + 1).padStart(2, "0")} (${stars})${cfg.skipped ? " (Skipped)" : ""}`
         });
       });
       options.push({ val: "winners", label: "14 · The Winner" });
@@ -2673,6 +2864,56 @@
 
       sel.innerHTML = options.map(o => `<option value="${o.val}">${o.label}</option>`).join("");
       sel.value = currentSlide === "movie" ? `round:${currentRoundIndex}` : currentSlide;
+    }
+
+    function renderOrderControls() {
+      const easyBtn = document.getElementById("coverOrderEasyHardBtn");
+      const arcBtn = document.getElementById("coverOrderShowArcBtn");
+      if (easyBtn) easyBtn.classList.toggle("active", appState.orderMode === "easy-hard");
+      if (arcBtn) arcBtn.classList.toggle("active", appState.orderMode === "show-arc");
+
+      const tEasy = document.getElementById("tunerSortEasyBtn");
+      const tHard = document.getElementById("tunerSortHardBtn");
+      const tArc = document.getElementById("tunerSortArcBtn");
+      if (tEasy) tEasy.className = appState.orderMode === "easy-hard" ? "btn btn-gold btn-sm" : "btn btn-ghost btn-sm";
+      if (tHard) tHard.className = appState.orderMode === "hard-easy" ? "btn btn-gold btn-sm" : "btn btn-ghost btn-sm";
+      if (tArc) tArc.className = appState.orderMode === "show-arc" ? "btn btn-gold btn-sm" : "btn btn-ghost btn-sm";
+
+      const countPill = document.getElementById("tunerCountPill");
+      if (countPill) {
+        const c1 = appState.clipConfigs.filter(c => c.difficulty === 1).length;
+        const c2 = appState.clipConfigs.filter(c => c.difficulty === 2).length;
+        const c3 = appState.clipConfigs.filter(c => c.difficulty === 3).length;
+        countPill.textContent = `⭐ ${c1} Easy · ⭐⭐ ${c2} Med · ⭐⭐⭐ ${c3} Hard`;
+      }
+    }
+
+    function applyOrderMode(mode, silent = false) {
+      appState.orderMode = mode;
+      if (mode === "show-arc") {
+        appState.roundOrder = [...SHOW_ARC_BASE];
+      } else if (mode === "easy-hard") {
+        appState.roundOrder = [...EASY_HARD_BASE].sort((a, b) =>
+          appState.clipConfigs[a].difficulty - appState.clipConfigs[b].difficulty
+        );
+      } else if (mode === "hard-easy") {
+        appState.roundOrder = [...EASY_HARD_BASE].sort((a, b) =>
+          appState.clipConfigs[b].difficulty - appState.clipConfigs[a].difficulty
+        );
+      }
+      saveState();
+      renderOrderControls();
+      renderClipTuner();
+      updateSlideJumpSelect();
+      if (currentSlide === "movie") renderMovieRound();
+      if (!silent) {
+        const labels = {
+          "easy-hard": "Order: Easy → Hard (Warm-Up First)",
+          "hard-easy": "Order: Hard → Easy",
+          "show-arc": "Order: Curated Show Arc"
+        };
+        showToast(labels[mode] || "Round order updated");
+      }
     }
 
     function handleSlideJump(val) {
@@ -2939,8 +3180,10 @@
     }
 
     function renderClipTuner() {
+      renderOrderControls();
       const container = document.getElementById("tunerListContainer");
-      container.innerHTML = DEFAULT_MOVIES.map((m, idx) => {
+      container.innerHTML = appState.roundOrder.map((idx, pos) => {
+        const m = DEFAULT_MOVIES[idx];
         const cfg = appState.clipConfigs[idx];
         const hasLocal = Boolean(localVideoUrls[m.id]);
         const activeStart = cfg.sourceMode === "backup" ? cfg.backupStart : cfg.start;
@@ -2948,10 +3191,19 @@
         return `
           <div class="tuner-row ${cfg.skipped ? "is-skipped" : ""}">
             <div class="tuner-movie-meta">
-              <div class="tuner-movie-title">R${String(m.id).padStart(2, "0")} · ${escapeHtml(m.title)} (${m.year})</div>
+              <div class="tuner-movie-title">
+                <span class="tuner-slot-badge">#${String(pos + 1).padStart(2, "0")}</span>
+                <span>${escapeHtml(m.title)} (${m.year})</span>
+              </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <select class="dock-select" style="height:26px; font-size:11px; padding:2px 8px;"
+                  title="Set difficulty" onchange="updateTunerDifficulty(${idx}, this.value)">
+                  <option value="1" ${cfg.difficulty === 1 ? "selected" : ""}>⭐ Easy</option>
+                  <option value="2" ${cfg.difficulty === 2 ? "selected" : ""}>⭐⭐ Medium</option>
+                  <option value="3" ${cfg.difficulty === 3 ? "selected" : ""}>⭐⭐⭐ Hard</option>
+                </select>
                 <span class="tuner-badge ${m.timingVerified ? "verified" : "check"}">
-                  ${m.timingVerified ? "🟢 Exact timing verified" : "🟡 Full scene — spot-check"}
+                  ${m.timingVerified ? "🟢 Verified" : "🟡 Spot-check"}
                 </span>
                 ${hasLocal ? `<span class="tuner-badge verified">📁 Local MP4 ready</span>` : ""}
               </div>
@@ -2962,21 +3214,23 @@
                 ${m.backupYoutubeId ? `<option value="backup" ${cfg.sourceMode === "backup" ? "selected" : ""}>Backup YT</option>` : ""}
                 ${hasLocal ? `<option value="local" ${cfg.sourceMode === "local" ? "selected" : ""}>Local MP4</option>` : ""}
               </select>
-              <input class="text-input" style="width:128px; padding:6px 8px; font-family:var(--font-mono); font-size:12px;"
+              <input class="text-input" style="width:120px; padding:6px 8px; font-family:var(--font-mono); font-size:12px;"
                 value="${escapeHtml(cfg.sourceMode === "backup" ? m.backupYoutubeId : cfg.customYoutubeId)}"
                 ${cfg.sourceMode === "backup" ? "disabled" : ""}
                 title="YouTube Video ID or URL"
                 onchange="updateTunerYtId(${idx}, this.value)" />
               <label style="font-size:12px; color:var(--ivory-muted);">S:
-                <input class="num-input" style="width:58px; padding:5px;" type="number" min="0" value="${activeStart}"
+                <input class="num-input" style="width:54px; padding:5px;" type="number" min="0" value="${activeStart}"
                   onchange="updateTunerTiming(${idx}, 'start', this.value)" />
               </label>
               <label style="font-size:12px; color:var(--ivory-muted);">E:
-                <input class="num-input" style="width:58px; padding:5px;" type="number" min="1" value="${activeEnd}"
+                <input class="num-input" style="width:54px; padding:5px;" type="number" min="1" value="${activeEnd}"
                   onchange="updateTunerTiming(${idx}, 'end', this.value)" />
               </label>
             </div>
             <div class="tuner-actions">
+              <button class="btn btn-subtle btn-sm" onclick="moveRoundOrder(${pos}, -1)" ${pos === 0 ? "disabled" : ""} title="Move Up">↑</button>
+              <button class="btn btn-subtle btn-sm" onclick="moveRoundOrder(${pos}, 1)" ${pos === appState.roundOrder.length - 1 ? "disabled" : ""} title="Move Down">↓</button>
               <button class="btn btn-gold btn-sm" onclick="testTunerRound(${idx})">▶ Test</button>
               <button class="btn btn-ghost btn-sm" onclick="triggerLocalMp4ForRound(${m.id})">📁 MP4</button>
               <button class="btn btn-subtle btn-sm" onclick="toggleTunerSkip(${idx})">${cfg.skipped ? "Enable" : "Skip"}</button>
@@ -2984,6 +3238,36 @@
           </div>
         `;
       }).join("");
+    }
+
+    function moveRoundOrder(pos, delta) {
+      const target = pos + delta;
+      if (target < 0 || target >= appState.roundOrder.length) return;
+      const arr = [...appState.roundOrder];
+      const [item] = arr.splice(pos, 1);
+      arr.splice(target, 0, item);
+      appState.roundOrder = arr;
+      appState.orderMode = "custom";
+      saveState();
+      renderOrderControls();
+      renderClipTuner();
+      updateSlideJumpSelect();
+      if (currentSlide === "movie") renderMovieRound();
+    }
+
+    function updateTunerDifficulty(idx, val) {
+      const diff = [1, 2, 3].includes(Number(val)) ? Number(val) : 1;
+      appState.clipConfigs[idx].difficulty = diff;
+      if (appState.orderMode === "easy-hard" || appState.orderMode === "hard-easy") {
+        applyOrderMode(appState.orderMode, true);
+        showToast("Difficulty updated & rounds re-sorted");
+      } else {
+        saveState();
+        renderOrderControls();
+        renderClipTuner();
+        updateSlideJumpSelect();
+        if (currentSlide === "movie") renderMovieRound();
+      }
     }
 
     function updateTunerSource(idx, mode) {
@@ -3020,6 +3304,7 @@
       saveState();
       renderClipTuner();
       updateSlideJumpSelect();
+      if (currentSlide === "movie") renderMovieRound();
     }
 
     function testTunerRound(idx) {
@@ -3046,18 +3331,24 @@
       resetTunerConfirmArmed = false;
       btn.textContent = "↺ Reset Clips to Defaults";
       appState.clipConfigs = buildDefaultClipOverrides();
+      appState.orderMode = "easy-hard";
+      appState.roundOrder = [...EASY_HARD_BASE];
       saveState();
+      renderOrderControls();
       renderClipTuner();
       updateSlideJumpSelect();
-      showToast("Clips reset to verified defaults");
+      if (currentSlide === "movie") renderMovieRound();
+      showToast("Clips & order reset to defaults");
     }
 
     function renderScriptCue() {
       const box = document.getElementById("scriptCurrentCueBox");
       if (currentSlide === "movie") {
         const m = DEFAULT_MOVIES[currentRoundIndex];
+        const activeRounds = getActiveRoundIndices();
+        const pos = activeRounds.indexOf(currentRoundIndex);
         box.innerHTML = `
-          <div style="font-size:12px; color:var(--gold); text-transform:uppercase; font-weight:700;">Current Round Cue · Round ${String(m.id).padStart(2, "0")}</div>
+          <div style="font-size:12px; color:var(--gold); text-transform:uppercase; font-weight:700;">Current Round Cue · Round ${String((pos >= 0 ? pos : 0) + 1).padStart(2, "0")}</div>
           <div style="font-size:16px; font-weight:700; color:var(--ivory); margin:4px 0;">${escapeHtml(m.title)} (${m.year}) — ${escapeHtml(m.tag)}</div>
           <div style="font-size:13px; color:var(--ivory-muted);">Quote: <em>"${escapeHtml(m.quote)}"</em><br/>Note: ${escapeHtml(m.hostNote)}</div>
         `;
@@ -3227,6 +3518,7 @@
     initSnow();
     animateSnow();
     updateDockToggles();
+    renderOrderControls();
     updateSlideJumpSelect();
     renderScoreboard();
     loadYouTubeIframeApi();
