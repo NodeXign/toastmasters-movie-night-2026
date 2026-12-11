@@ -583,14 +583,14 @@
       background: linear-gradient(0deg, #060609 55%, rgba(6,6,9,0) 100%);
     }
 
-    /* Blocks hover over YouTube iframe so title tooltip never appears */
+    /* Blocks hover over YouTube iframe so title tooltip never appears; a click here plays or pauses the clip */
     .pointer-shield {
       position: absolute;
       inset: 0;
       z-index: 5;
       pointer-events: auto;
       background: transparent;
-      cursor: default;
+      cursor: pointer;
     }
 
     /* Velvet Audio Curtain */
@@ -1464,7 +1464,7 @@
             </div>
             <div class="matte-bar top"></div>
             <div class="matte-bar bottom"></div>
-            <div class="pointer-shield" title="Title protected during mystery phase"></div>
+            <div class="pointer-shield" title="Click to play or pause the clip" onclick="togglePlayClip()"></div>
 
             <div id="velvetCurtain" class="velvet-curtain">
               <div class="curtain-reel">🎞️</div>
@@ -1915,6 +1915,11 @@
     const STORAGE_KEY = "tm_movie_night_2026_state_v4";
     // Primary clips removed from YouTube: a saved tuner entry still pointing at one falls back to the current default.
     const RETIRED_YOUTUBE_IDS = ["zysjDwYU59M"];
+    // One-time fix-ups for saved state, each applied once per browser and then recorded in appState.appliedMigrations.
+    // Round 10: browsers that hit the removed clip were switched to the backup trailer; put them on the new primary.
+    const STATE_MIGRATIONS = [
+      { key: "2026-12-11-round10-new-primary", resetClipId: 7 }
+    ];
     const EASY_HARD_BASE = [0, 1, 2, 3, 9, 8, 4, 5, 7, 6];
     const SHOW_ARC_BASE = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
@@ -1942,7 +1947,8 @@
       roundOrder: [...EASY_HARD_BASE],
       participants: [], // { id, name, score, isGuest }
       whiteboardMasterName: "",
-      clipConfigs: buildDefaultClipOverrides()
+      clipConfigs: buildDefaultClipOverrides(),
+      appliedMigrations: STATE_MIGRATIONS.map(mig => mig.key)
     };
 
     // Runtime-only state (not persisted)
@@ -2004,6 +2010,27 @@
               };
             });
           }
+          const applied = Array.isArray(parsed.appliedMigrations) ? parsed.appliedMigrations.filter(k => typeof k === "string") : [];
+          let migrated = false;
+          STATE_MIGRATIONS.forEach(mig => {
+            if (applied.includes(mig.key)) return;
+            const idx = DEFAULT_MOVIES.findIndex(m => m.id === mig.resetClipId);
+            if (idx >= 0) {
+              const m = DEFAULT_MOVIES[idx];
+              Object.assign(appState.clipConfigs[idx], {
+                sourceMode: "primary",
+                customYoutubeId: m.youtubeId,
+                start: m.start,
+                end: m.end,
+                backupStart: m.backupStart,
+                backupEnd: m.backupEnd
+              });
+            }
+            applied.push(mig.key);
+            migrated = true;
+          });
+          appState.appliedMigrations = applied;
+          if (migrated) saveState();
         }
       } catch (e) {
         // Ignore storage corruption
@@ -3284,6 +3311,8 @@
       const id = parseYoutubeId(val);
       if (id) {
         appState.clipConfigs[idx].customYoutubeId = id;
+        // A typed ID is a custom primary clip; leave backup mode so the edit actually takes effect.
+        appState.clipConfigs[idx].sourceMode = "primary";
         saveState();
         renderClipTuner();
       }
