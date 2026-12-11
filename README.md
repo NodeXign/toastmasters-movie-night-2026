@@ -41,4 +41,4 @@ A cinema-themed interactive Game Master deck for Toastmasters December Movie Nig
 | 07 | Dune | 2021 | ⭐⭐ Medium | `110s – 125s` |
 | 08 | Project Hail Mary | 2026 | ⭐⭐ Medium | `17s – 30s` |
 | 09 | Life Is Beautiful | 1997 | ⭐⭐⭐ Hard | `8s – 25s` |
-| 10 | The Odyssey | 2026 | ⭐⭐⭐ Hard | `2s – 18s` |
+| 10 | The Odyssey | 2026 | ⭐⭐⭐ Hard | `0s – 24s` |
