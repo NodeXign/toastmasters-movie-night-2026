@@ -1840,16 +1840,16 @@
         year: 2026,
         tag: "🔥 Hard Mode · 2026",
         difficulty: 3,
-        youtubeId: "zysjDwYU59M",
-        start: 2,
-        end: 18,
+        youtubeId: "yQ3WxFhdLT8",
+        start: 0,
+        end: 24,
         backupYoutubeId: "f_bKjZeJBBI",
         backupStart: 12,
         backupEnd: 35,
-        timingVerified: true,
+        timingVerified: false,
         quote: "A face... a fleet... a war... a man... a thought... a trick to break the walls of Troy.",
         hint: "2026 Mythic Epic · Directed by Christopher Nolan · Homer's legendary ten-year voyage home.",
-        hostNote: "Pure spoken 'A face, a fleet, a war, a man' narration without pop song overlay (2s–18s; stops before 'Troy' spoils it)."
+        hostNote: "Sung 'A face, a fleet, a war, a man' tribute trailer ('When I'm Home' version; replaces removed zysjDwYU59M). 0s–24s is set from auto-captions — listen once and trim in Clip Tuner so it stops before 'Troy'."
       },
       {
         id: 8,
@@ -1913,6 +1913,8 @@
     };
 
     const STORAGE_KEY = "tm_movie_night_2026_state_v4";
+    // Primary clips removed from YouTube: a saved tuner entry still pointing at one falls back to the current default.
+    const RETIRED_YOUTUBE_IDS = ["zysjDwYU59M"];
     const EASY_HARD_BASE = [0, 1, 2, 3, 9, 8, 4, 5, 7, 6];
     const SHOW_ARC_BASE = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
@@ -1983,14 +1985,16 @@
             appState.clipConfigs = DEFAULT_MOVIES.map(m => {
               const saved = parsed.clipConfigs.find(c => c.id === m.id);
               const diff = saved && [1, 2, 3].includes(Number(saved.difficulty)) ? Number(saved.difficulty) : m.difficulty;
+              const savedId = saved && typeof saved.customYoutubeId === "string" ? saved.customYoutubeId.trim() : "";
+              const retired = RETIRED_YOUTUBE_IDS.includes(savedId);
               return saved ? {
                 id: m.id,
                 difficulty: diff,
                 skipped: Boolean(saved.skipped),
                 sourceMode: saved.sourceMode === "backup" && m.backupYoutubeId ? "backup" : "primary",
-                customYoutubeId: typeof saved.customYoutubeId === "string" && saved.customYoutubeId.trim() ? saved.customYoutubeId.trim() : m.youtubeId,
-                start: Number.isFinite(Number(saved.start)) ? Math.max(0, Number(saved.start)) : m.start,
-                end: Number.isFinite(Number(saved.end)) ? Math.max(1, Number(saved.end)) : m.end,
+                customYoutubeId: savedId && !retired ? savedId : m.youtubeId,
+                start: !retired && Number.isFinite(Number(saved.start)) ? Math.max(0, Number(saved.start)) : m.start,
+                end: !retired && Number.isFinite(Number(saved.end)) ? Math.max(1, Number(saved.end)) : m.end,
                 backupStart: Number.isFinite(Number(saved.backupStart)) ? Math.max(0, Number(saved.backupStart)) : m.backupStart,
                 backupEnd: Number.isFinite(Number(saved.backupEnd)) ? Math.max(1, Number(saved.backupEnd)) : m.backupEnd
               } : {
